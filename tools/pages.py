@@ -32,9 +32,10 @@ def page(chemin, base, titre, description, contenu, robots=None, corps_attr=""):
 <link rel="icon" href="{base}assets/img/favicon-32.png" type="image/png">
 <link rel="apple-touch-icon" href="{base}apple-touch-icon.png">
 <link rel="manifest" href="{base}site.webmanifest">
-<link rel="preload" href="{base}assets/fonts/inter-tight-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="{base}assets/css/site.css?v=3">
-<script src="{base}assets/js/site.js?v=3" defer></script>
+<link rel="preload" href="{base}assets/fonts/newsreader-latin-opsz-400-500.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{base}assets/fonts/schibsted-grotesk-latin-400-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{base}assets/css/site.css?v=4">
+<script src="{base}assets/js/site.js?v=4" defer></script>
 </head>
 <body{corps_attr}>
 <a class="lien-evitement" href="#contenu">Aller au contenu</a>
@@ -112,9 +113,9 @@ mentions = '      <h1>Mentions légales</h1>\n' + sections([
     ("Éditeur", f'Velora, {av("[FORME JURIDIQUE À VALIDER : raison individuelle ou Sàrl]")}, {av("[PRÉNOM NOM]")}, {av("[ADRESSE]")}, {av("[NPA VILLE]")}, Suisse.'),
     ("Contact", f'{av("[E-MAIL]")} · {av("[TÉLÉPHONE]")}'),
     ("IDE et TVA", f'{av("[N° IDE]")} · {av("[STATUT TVA À VALIDER]")}'),
-    ("Visuels", "Les visuels marqués « Exemple » sont des réalisations de démonstration, pas des projets clients."),
+    ("Visuels", "Les visuels marqués « Exemple » sont des réalisations de démonstration, faites sans client."),
     ("Plateformes citées", "ImmoScout24, Homegate, Google, Airbnb, Booking, Instagram, TikTok et YouTube sont des marques de leurs propriétaires. Velora n’est lié à aucune de ces plateformes. Leurs règles peuvent changer sans préavis."),
-    ("Crédits", 'Cartes © les contributeurs d’<a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>. Fond de carte de la Suisse romande © OFS, swisstopo. Polices Inter Tight et Instrument Serif, licence SIL Open Font License.'),
+    ("Crédits", 'Cartes © les contributeurs d’<a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>. Fond de carte de la Suisse romande © OFS, swisstopo. Polices Newsreader et Schibsted Grotesk, licence SIL Open Font License.'),
 ])
 
 # ---------------------------------------------------------------- Confidentialité
@@ -160,7 +161,7 @@ conditions = '''      <h1>Conditions générales</h1>
     ("10. Publication", "Le client publie la vidéo sous sa propre responsabilité. Les règles des plateformes (ImmoScout24, Homegate, Google, réseaux sociaux…) peuvent changer sans préavis. Airbnb et Booking n’acceptent pas de vidéo dans l’annonce."),
     ("11. Annulation", f'{av("[CONDITIONS D’ANNULATION À VALIDER : avant le début du travail, après le début du travail]")}'),
     ("12. Responsabilité", "La responsabilité de Velora est limitée au montant de la commande concernée, sauf faute grave ou intentionnelle. Velora ne répond pas des décisions prises par les plateformes de diffusion."),
-    ("13. Utilisation du site", "Les textes, visuels et vidéos de ce site sont protégés. Les visuels marqués « Exemple » sont des démonstrations, pas des projets clients. Velora s’efforce de garder le site accessible, sans pouvoir le garantir en permanence."),
+    ("13. Utilisation du site", "Les textes, visuels et vidéos de ce site sont protégés. Les visuels marqués « Exemple » sont des démonstrations, faites sans client. Velora s’efforce de garder le site accessible, sans pouvoir le garantir en permanence."),
     ("14. Données personnelles", 'Le traitement des données est décrit dans la <a href="../confidentialite/">politique de confidentialité</a>.'),
     ("15. Droit applicable et for", f'Le droit suisse s’applique. Le for est à {av("[VILLE À VALIDER]")}, sous réserve des fors impératifs prévus par la loi.'),
     ("Version", av("[DATE DE PUBLICATION]")),

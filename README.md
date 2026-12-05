@@ -4,6 +4,8 @@ Site statique (HTML, CSS, JavaScript, sans framework ni service tiers) de Velora
 
 Direction artistique A « Galerie ». Textes : document « Velora — Textes du site (FR) », validé.
 
+**Règles de design : [`DESIGN.md`](DESIGN.md).** Ce que le site évite (fond blanc pur, ombres, verre dépoli, rangées de 3 blocs, Inter, tournure « ce n’est pas X, c’est Y », faux témoignages…). À respecter pour toute modification.
+
 ## Contenu
 
 | Chemin | Rôle |
@@ -19,10 +21,11 @@ Direction artistique A « Galerie ». Textes : document « Velora — Textes du 
 | `sitemap.xml`, `robots.txt` | Pour les moteurs de recherche (générés par `tools/domaine.py`) |
 | `favicon.ico`, `site.webmanifest`, `assets/img/icon-*.png`, `apple-touch-icon.png` | Icônes du site |
 | `assets/css/site.css`, `assets/js/site.js` | Style et comportements |
-| `assets/fonts/` | Inter Tight et Instrument Serif, hébergées sur le site (licence OFL incluse) |
+| `assets/fonts/` | Newsreader (titres) et Schibsted Grotesk (texte), hébergées sur le site (licence OFL incluse) |
 | `assets/img/`, `assets/video/` | Images (AVIF + WebP) et vidéos (MP4 H.264) |
 | `.htaccess` | HTTPS obligatoire, adresse sans `www`, redirections, en-têtes de sécurité (CSP, HSTS), cache, fichiers protégés (Apache / Infomaniak) |
 | `tools/` | Scripts de génération et fichiers sources. **Ne pas mettre en ligne.** |
+| `DESIGN.md`, `CLAUDE.md` | Règles de design, consignes pour Claude Code. **Ne pas mettre en ligne.** |
 | `.claude/skills/apple-design/` | Skill de design « apple-design » (Emil Kowalski, licence MIT) utilisé par Claude Code pour ce site. **Ne pas mettre en ligne.** |
 
 ## Voir le site en local
@@ -50,7 +53,7 @@ python3 tools/verifier-liens.py
    grep -rn "À VALIDER" --include=*.html --include=*.js .
    ```
 
-   Liste actuelle : délai de livraison, délai de réponse, nombre minimum de photos, nombre de retouches incluses et délai pour les demander, durée de la vidéo, TVA (statut et mention sur les prix), moment du paiement, conditions d’annulation, conditions de cession des droits, ville, e-mail, téléphone, N° IDE, forme juridique, nom et adresse de l’éditeur, hébergeur, outil d’IA et pays de traitement, durées de conservation (demandes et statistiques), date de publication, phrase sur les rendus 3D (« Ce qu’aucune photo ne montre reste neutre »).
+   Liste actuelle : **vidéos de démonstration provisoires à remplacer par une vraie démo** (voir « Vidéos »), délai de livraison, délai de réponse, nombre minimum de photos, nombre de retouches incluses et délai pour les demander, durée de la vidéo, TVA (statut et mention sur les prix), moment du paiement, conditions d’annulation, conditions de cession des droits, ville, e-mail, téléphone, N° IDE, forme juridique, nom et adresse de l’éditeur, hébergeur, outil d’IA et pays de traitement, durées de conservation (demandes et statistiques), date de publication, phrase sur les rendus 3D (« Ce qu’aucune photo ne montre reste neutre »).
    Le message de confirmation du formulaire est aussi dans `assets/js/site.js` (objet `TEXTES`).
 2. **Configurer `contact.php`** : renseigner `VELORA_DESTINATAIRE` (adresse qui reçoit les demandes) et `VELORA_EXPEDITEUR` (adresse du domaine du site, par ex. `site@velora-studio.ch`). Tant qu’elles sont vides, le formulaire affiche un message d’erreur.
 3. **Mot de passe des statistiques** : choisir un mot de passe, calculer son empreinte et la coller dans `STATS_MOT_DE_PASSE_HASH`, en haut de `statistiques/index.php`. Le mot de passe lui-même n’est écrit nulle part.
@@ -65,12 +68,12 @@ python3 tools/verifier-liens.py
 
 ## Mise en ligne
 
-**Infomaniak (recommandé, PHP disponible)** : envoyer à la racine du site tout le contenu du dépôt **sauf** `tools/`, `.claude/`, `README.md`, `.git/` et `.gitignore`. Le fichier `.htaccess` doit être envoyé (fichier caché). Activer le certificat SSL (Let’s Encrypt, gratuit) dans la console Infomaniak **avant** d’envoyer `.htaccess` : il impose le HTTPS.
+**Infomaniak (recommandé, PHP disponible)** : envoyer à la racine du site tout le contenu du dépôt **sauf** `tools/`, `.claude/`, `README.md`, `DESIGN.md`, `CLAUDE.md`, `.git/` et `.gitignore`. Le fichier `.htaccess` doit être envoyé (fichier caché). Activer le certificat SSL (Let’s Encrypt, gratuit) dans la console Infomaniak **avant** d’envoyer `.htaccess` : il impose le HTTPS.
 Lors des mises à jour suivantes, ne pas écraser ni supprimer le dossier `donnees/` sur le serveur (statistiques et limite d’envois).
 
 **Netlify ou Vercel** : le site s’affiche, mais `contact.php` et les statistiques ne fonctionnent pas (pas de PHP) et `.htaccess` est ignoré. Il faudra un autre moyen de recevoir le formulaire et recopier les en-têtes de sécurité dans la configuration de l’hébergeur.
 
-Après chaque modification de `site.css` ou `site.js`, augmenter le numéro `?v=3` dans toutes les pages, `tools/pages.py` et `statistiques/index.php` compris (cache navigateur d’un an).
+Après chaque modification de `site.css` ou `site.js`, augmenter le numéro `?v=4` dans toutes les pages, `tools/pages.py` et `statistiques/index.php` compris (cache navigateur d’un an).
 
 ### Domaine
 
@@ -92,6 +95,8 @@ Après la mise en ligne, déclarer `https://velora-studio.ch/sitemap.xml` dans G
 ## Vidéos
 
 Les vidéos actuelles sont **provisoires** : un mouvement de caméra sur les deux rendus 3D fournis, rien d’ajouté ni d’effacé. Les remplacer par les vraies vidéos de démonstration avant la mise en ligne (la FAQ dit que les exemples sont réalisés de la même manière que les commandes).
+
+**Une vraie démo, c’est :** les photos réelles d’un vrai bien (par exemple l’appartement à l’origine de Velora, avec l’accord de ses propriétaires et du photographe), passées dans l’outil de génération (Higgsfield), vérifiées par un humain, puis montées au format ci-dessous. La photo de gauche du comparateur devient alors une vraie photo, et la vidéo de droite la vraie vidéo livrée. Une fois les vidéos remplacées, retirer les deux mentions `[DÉMO À VALIDER…]` et `[À VALIDER : vrai seulement…]` de `index.html` (section 04 et FAQ).
 
 Pour remplacer une vidéo, garder le même nom de fichier :
 
@@ -120,10 +125,10 @@ Les vidéos ne démarrent qu’une fois la page chargée (accueil) ou visibles �
 
 ## Régénérer les médias et les cartes
 
-- `python3 tools/media.py` : logo, favicons, images AVIF/WebP et vidéos provisoires, depuis `tools/sources/` (Pillow avec AVIF, ffmpeg).
+- `python3 tools/media.py` : logo, favicons, images AVIF/WebP et vidéos provisoires, depuis `tools/sources/` (Pillow avec AVIF, ffmpeg). Le fond blanc des rendus 3D prend la couleur papier du site (teinte uniforme, rien d’ajouté ni d’effacé).
 - `tools/cartes/romandie.mjs` : carte des cantons (données OFS/swisstopo du paquet npm `swiss-maps`). Elle est intégrée directement dans `index.html`, section 10.
 - `tools/cartes/quartier.mjs` : carte du quartier de l’exemple (données © les contributeurs d’OpenStreetMap, tuiles vectorielles OpenFreeMap au zoom 14) et temps de marche calculés sur le plan des rues, à 80 m/min (`quartier-reperes.json`). Le SVG est utilisé dans l’aperçu de l’accueil et intégré dans `exemple-de-bien/index.html`.
-- `assets/img/og-velora.jpg` : image de partage 1200×630.
+- `node tools/image-partage.mjs` : image de partage `assets/img/og-velora.jpg` (1200×630), avec les polices et images du site (Playwright).
 
 ## Respect de la vie privée
 

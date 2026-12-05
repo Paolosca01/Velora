@@ -241,7 +241,7 @@ const marqueurs = resultats.map((r) => {
   const [x, y] = projection(r.lonlat);
   // Groupe intérieur « carte-repere » : la page peut l'agrandir sur petit écran (CSS transform: scale).
   return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><g class="carte-repere"><circle r="12" fill="${COULEURS.encre}" stroke="${COULEURS.papier}" stroke-width="2"/>` +
-    `<text y="4.5" text-anchor="middle" font-family="Inter Tight, Arial, Helvetica, sans-serif" font-size="13" font-weight="600" fill="${COULEURS.papier}">${r.num}</text></g></g>`;
+    `<text y="4.5" text-anchor="middle" font-family="Schibsted Grotesk, Arial, Helvetica, sans-serif" font-size="13" font-weight="600" fill="${COULEURS.papier}">${r.num}</text></g></g>`;
 }).join("");
 
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" class="carte-quartier" viewBox="0 0 ${L} ${H}" width="${L}" height="${H}" role="img" aria-labelledby="carte-quartier-titre">` +

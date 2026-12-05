@@ -11,7 +11,7 @@ import math
 import subprocess
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, ImageChops
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "tools" / "sources"
@@ -52,8 +52,17 @@ symbole.resize((32, 32), Image.Resampling.LANCZOS).save(ROOT / "favicon.ico", si
 symbole.resize((32, 32), Image.Resampling.LANCZOS).save(IMG / "favicon-32.png", optimize=True)
 
 # ---------------------------------------------------------------- rendus
-appart = Image.open(SRC / "rendu-appartement.jpg").convert("RGB").crop((0, 22, 1290, 983))  # bande noire retirée
-maison = Image.open(SRC / "rendu-maison.jpg").convert("RGB")
+PAPIER = (244, 241, 234)  # #F4F1EA, couleur de fond du site
+
+
+def sur_papier(im):
+    """Le fond blanc du rendu prend la couleur papier du site (jamais de blanc pur).
+    Teinte uniforme sur toute l'image (mode « produit ») : rien n'est ajouté, effacé ni déplacé."""
+    return ImageChops.multiply(im, Image.new("RGB", im.size, PAPIER))
+
+
+appart = sur_papier(Image.open(SRC / "rendu-appartement.jpg").convert("RGB").crop((0, 22, 1290, 983)))  # bande noire retirée
+maison = sur_papier(Image.open(SRC / "rendu-maison.jpg").convert("RGB"))
 save_web(appart, "rendu-appartement", (640, 960, 1290))
 save_web(maison, "rendu-maison", (640, 960, 1290))
 
