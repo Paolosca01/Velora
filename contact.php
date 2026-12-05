@@ -11,6 +11,12 @@
 const VELORA_DESTINATAIRE = '';
 const VELORA_EXPEDITEUR = '';
 
+// Anti-spam : au plus ENVOIS_PAR_HEURE demandes par connexion, et ENVOIS_MAX_HEURE au total.
+const ENVOIS_PAR_HEURE = 5;
+const ENVOIS_MAX_HEURE = 40;
+const LIENS_MAX = 6; // un message avec plus de liens est traité comme indésirable
+const DOSSIER_DONNEES = __DIR__ . '/donnees';
+
 const FORMULES = [
     'essentiel' => 'Essentiel, CHF 50.–',
     'complet'   => 'Complet, CHF 200.–',
@@ -67,12 +73,70 @@ $lien      = uneLigne(champ('lien', 500));
 $formule   = champ('formule', 20);
 $message   = champ('message', 4000);
 
-if ($nom === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+if ($nom === '' || !filter_var($email, FILTER_VALIDATE_EMAIL) || mb_strlen($nom) < 2) {
     repondre(false, 422, $veutJson);
 }
 if (VELORA_DESTINATAIRE === '' || VELORA_EXPEDITEUR === '') {
     error_log('Velora contact.php : destinataire ou expéditeur non configuré.');
     repondre(false, 500, $veutJson);
+}
+
+// Message rempli de liens : typique des robots. On ne signale rien.
+if (preg_match_all('#(https?://|www\.)#i', $message . ' ' . $nom . ' ' . $agence) > LIENS_MAX) {
+    repondre(true, 200, $veutJson);
+}
+
+/**
+ * Limite d'envois. L'adresse IP n'est jamais stockée : seulement une empreinte HMAC avec une clé
+ * secrète propre au site, gardée une heure. Renvoie false si la limite est atteinte.
+ */
+function limiteEnvois(): bool
+{
+    if (!is_dir(DOSSIER_DONNEES) && !mkdir(DOSSIER_DONNEES, 0750, true) && !is_dir(DOSSIER_DONNEES)) {
+        return true; // en cas de problème de stockage, on ne bloque pas les vraies demandes
+    }
+    if (!is_file(DOSSIER_DONNEES . '/.htaccess')) {
+        file_put_contents(DOSSIER_DONNEES . '/.htaccess', "Require all denied\n");
+    }
+    $fichierCle = DOSSIER_DONNEES . '/cle-anti-spam.txt';
+    if (!is_file($fichierCle)) {
+        file_put_contents($fichierCle, bin2hex(random_bytes(32)), LOCK_EX);
+    }
+    $cle = trim((string) file_get_contents($fichierCle));
+    $empreinte = substr(hash_hmac('sha256', $_SERVER['REMOTE_ADDR'] ?? '', $cle), 0, 32);
+
+    $f = fopen(DOSSIER_DONNEES . '/envois.json', 'c+');
+    if (!$f) {
+        return true;
+    }
+    flock($f, LOCK_EX);
+    $envois = json_decode((string) stream_get_contents($f), true);
+    $envois = is_array($envois) ? $envois : [];
+    $maintenant = time();
+    $total = 0;
+    foreach ($envois as $k => $liste) {
+        $envois[$k] = array_values(array_filter((array) $liste, fn($t) => is_int($t) && $t > $maintenant - 3600));
+        if (!$envois[$k]) {
+            unset($envois[$k]);
+        } else {
+            $total += count($envois[$k]);
+        }
+    }
+    $autorise = count($envois[$empreinte] ?? []) < ENVOIS_PAR_HEURE && $total < ENVOIS_MAX_HEURE;
+    if ($autorise) {
+        $envois[$empreinte][] = $maintenant;
+    }
+    ftruncate($f, 0);
+    rewind($f);
+    fwrite($f, json_encode($envois));
+    fflush($f);
+    flock($f, LOCK_UN);
+    fclose($f);
+    return $autorise;
+}
+
+if (!limiteEnvois()) {
+    repondre(false, 429, $veutJson);
 }
 
 $libelleFormule = FORMULES[$formule] ?? 'Non précisée';

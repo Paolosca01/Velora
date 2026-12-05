@@ -10,14 +10,18 @@ Direction artistique A « Galerie ». Textes : document « Velora — Textes du 
 | --- | --- |
 | `index.html` | Page d’accueil (sections 01 à 12) |
 | `exemple-de-bien/` | Exemple de mini-site (bien fictif, non indexé) |
-| `mentions-legales/`, `confidentialite/` | Pages légales |
+| `mentions-legales/`, `confidentialite/`, `conditions-generales/` | Pages légales et conditions générales (CGU/CGV) |
 | `merci/` | Confirmation du formulaire quand JavaScript est désactivé |
 | `404.html` | Page introuvable (liens en chemins absolus `/…`) |
-| `contact.php` | Réception du formulaire, envoi par e-mail (PHP) |
+| `contact.php` | Réception du formulaire, envoi par e-mail (PHP), protection anti-spam |
+| `stats.php`, `statistiques/` | Statistiques de visite sans cookie et tableau de bord privé (PHP) |
+| `donnees/` | Créé automatiquement par le serveur (statistiques, limite d’envois). Jamais dans Git, jamais public |
+| `sitemap.xml`, `robots.txt` | Pour les moteurs de recherche (générés par `tools/domaine.py`) |
+| `favicon.ico`, `site.webmanifest`, `assets/img/icon-*.png`, `apple-touch-icon.png` | Icônes du site |
 | `assets/css/site.css`, `assets/js/site.js` | Style et comportements |
 | `assets/fonts/` | Inter Tight et Instrument Serif, hébergées sur le site (licence OFL incluse) |
 | `assets/img/`, `assets/video/` | Images (AVIF + WebP) et vidéos (MP4 H.264) |
-| `.htaccess` | HTTPS, en-têtes de sécurité (CSP), cache, types de fichiers (Apache / Infomaniak) |
+| `.htaccess` | HTTPS obligatoire, adresse sans `www`, redirections, en-têtes de sécurité (CSP, HSTS), cache, fichiers protégés (Apache / Infomaniak) |
 | `tools/` | Scripts de génération et fichiers sources. **Ne pas mettre en ligne.** |
 
 ## Voir le site en local
@@ -29,30 +33,60 @@ Pour tester aussi le formulaire :
 php -S localhost:8000
 ```
 
-puis ouvrir http://localhost:8000.
+puis ouvrir http://localhost:8000. Les statistiques ne sont pas enregistrées depuis un fichier ouvert directement (`file:`).
+
+Avant chaque mise en ligne, contrôler les liens internes (pages, ancres, images, vidéos, polices) :
+
+```bash
+python3 tools/verifier-liens.py
+```
 
 ## Avant la mise en ligne
 
 1. **Remplacer les valeurs à valider.** Elles sont surlignées sur le site (classe `a-valider`). Pour les retrouver :
 
    ```bash
-   grep -rn "a-valider\|\[À VALIDER\]" --include=*.html .
+   grep -rn "À VALIDER" --include=*.html --include=*.js .
    ```
 
-   Liste actuelle : délai de livraison, délai de réponse, durée de la vidéo, TVA, ville, e-mail, téléphone, N° IDE, forme juridique, nom et adresse de l’éditeur, hébergeur, outil d’IA et pays de traitement, durées de conservation, date de publication, phrase sur les rendus 3D (« Ce qu’aucune photo ne montre reste neutre »).
+   Liste actuelle : délai de livraison, délai de réponse, nombre minimum de photos, nombre de retouches incluses et délai pour les demander, durée de la vidéo, TVA (statut et mention sur les prix), moment du paiement, conditions d’annulation, conditions de cession des droits, ville, e-mail, téléphone, N° IDE, forme juridique, nom et adresse de l’éditeur, hébergeur, outil d’IA et pays de traitement, durées de conservation (demandes et statistiques), date de publication, phrase sur les rendus 3D (« Ce qu’aucune photo ne montre reste neutre »).
    Le message de confirmation du formulaire est aussi dans `assets/js/site.js` (objet `TEXTES`).
-2. **Configurer `contact.php`** : renseigner `VELORA_DESTINATAIRE` (adresse qui reçoit les demandes) et `VELORA_EXPEDITEUR` (adresse du domaine du site, par ex. `site@votre-domaine.ch`). Tant qu’elles sont vides, le formulaire affiche un message d’erreur.
-3. **Remplacer les vidéos provisoires** (voir plus bas).
-4. **Domaine définitif** : ajouter `<link rel="canonical">`, `og:url` et une adresse absolue pour `og:image` (`https://votre-domaine.ch/assets/img/og-velora.jpg`), créer `sitemap.xml` et décommenter la ligne `Sitemap:` de `robots.txt`. Activer ensuite la ligne HSTS dans `.htaccess`.
-5. **Contrôle juridique** : les pages Mentions légales et Confidentialité ne remplacent pas l’avis d’un juriste.
+2. **Configurer `contact.php`** : renseigner `VELORA_DESTINATAIRE` (adresse qui reçoit les demandes) et `VELORA_EXPEDITEUR` (adresse du domaine du site, par ex. `site@velora-studio.ch`). Tant qu’elles sont vides, le formulaire affiche un message d’erreur.
+3. **Mot de passe des statistiques** : choisir un mot de passe, calculer son empreinte et la coller dans `STATS_MOT_DE_PASSE_HASH`, en haut de `statistiques/index.php`. Le mot de passe lui-même n’est écrit nulle part.
+
+   ```bash
+   php -r 'echo password_hash("votre-mot-de-passe", PASSWORD_DEFAULT), "\n";'
+   ```
+
+   Identifiant : `velora`. Tant que l’empreinte est vide, le tableau de bord reste fermé.
+4. **Remplacer les vidéos provisoires** (voir plus bas).
+5. **Contrôle juridique** : Mentions légales, Confidentialité et Conditions générales sont des projets. Les faire relire par un juriste avant la mise en ligne.
 
 ## Mise en ligne
 
-**Infomaniak (recommandé, PHP disponible)** : envoyer à la racine du site tout le contenu du dépôt **sauf** `tools/`, `README.md`, `.git/` et `.gitignore`. Le fichier `.htaccess` doit être envoyé (fichier caché).
+**Infomaniak (recommandé, PHP disponible)** : envoyer à la racine du site tout le contenu du dépôt **sauf** `tools/`, `README.md`, `.git/` et `.gitignore`. Le fichier `.htaccess` doit être envoyé (fichier caché). Activer le certificat SSL (Let’s Encrypt, gratuit) dans la console Infomaniak **avant** d’envoyer `.htaccess` : il impose le HTTPS.
+Lors des mises à jour suivantes, ne pas écraser ni supprimer le dossier `donnees/` sur le serveur (statistiques et limite d’envois).
 
-**Netlify ou Vercel** : le site s’affiche, mais `contact.php` ne fonctionne pas (pas de PHP) et `.htaccess` est ignoré. Il faudra un autre moyen de recevoir le formulaire et recopier les en-têtes de sécurité dans la configuration de l’hébergeur.
+**Netlify ou Vercel** : le site s’affiche, mais `contact.php` et les statistiques ne fonctionnent pas (pas de PHP) et `.htaccess` est ignoré. Il faudra un autre moyen de recevoir le formulaire et recopier les en-têtes de sécurité dans la configuration de l’hébergeur.
 
-Après chaque modification de `site.css` ou `site.js`, augmenter le numéro `?v=1` dans toutes les pages (cache navigateur d’un an).
+Après chaque modification de `site.css` ou `site.js`, augmenter le numéro `?v=3` dans toutes les pages, `tools/pages.py` et `statistiques/index.php` compris (cache navigateur d’un an).
+
+### Domaine
+
+Le domaine `https://velora-studio.ch` est déjà appliqué (lien canonique, `og:url`, image de partage en adresse complète, données structurées, `sitemap.xml`, `robots.txt`). En cas de changement de domaine, ou après avoir régénéré les pages simples avec `tools/pages.py` :
+
+```bash
+python3 tools/domaine.py https://velora-studio.ch
+```
+
+Après la mise en ligne, déclarer `https://velora-studio.ch/sitemap.xml` dans Google Search Console.
+
+### Redirections et liens cassés
+
+- `http://` et `www.` mènent à `https://velora-studio.ch` ; `/index.html` mène à `/`.
+- Adresses courtes déjà prévues : `/cgu`, `/cgv`, `/conditions` → Conditions générales ; `/contact`, `/commander` → formulaire ; `/confidentialite.html` etc. → page correspondante.
+- Pour une page renommée ou supprimée, ajouter une ligne dans `.htaccess` (modèle en commentaire).
+- Toute autre adresse inconnue affiche `404.html` (code 404). Les adresses introuvables demandées par les visiteurs apparaissent dans le tableau de bord des statistiques, rubrique « Pages introuvables ».
 
 ## Vidéos
 
@@ -72,7 +106,7 @@ Réglages : MP4 H.264 (profil High), `yuv420p`, sans piste audio, `+faststart`, 
 ffmpeg -i source.mov -an -vf "scale=1280:-2,fps=25" -c:v libx264 -profile:v high -pix_fmt yuv420p -crf 26 -preset slow -movflags +faststart hero-appartement-1280.mp4
 ```
 
-L’image « Photo » du comparateur (`*-photo-1280.webp/.avif` et `*-photo-854.*`) doit être **la première image de la vidéo**, sinon la comparaison saute.
+L’image « Photo » du comparateur (`*-photo-1280.webp/.avif` et `*-photo-854.*`) doit être **la première image de la vidéo**, sinon la comparaison saute. Elle sert aussi d’affiche tant que la vidéo n’a pas démarré (la vidéo est posée au-dessus de la photo) : pas d’attribut `poster`, donc aucune image en double à télécharger.
 Pour l’extraire :
 
 ```bash
@@ -92,7 +126,17 @@ Les vidéos ne démarrent qu’une fois la page chargée (accueil) ou visibles �
 
 ## Respect de la vie privée
 
-Aucun cookie, aucune statistique, aucune police ni script externe. La politique de sécurité (CSP) de `.htaccess` bloque tout contenu tiers, sauf un éventuel lecteur `youtube-nocookie.com`, prévu pour être chargé uniquement au clic. Si des statistiques sont ajoutées plus tard, mettre à jour la politique de confidentialité.
+Aucun cookie, aucune police ni script externe : **aucun bandeau de consentement n’est donc nécessaire**. La politique de sécurité (CSP) de `.htaccess` bloque tout contenu tiers, sauf un éventuel lecteur `youtube-nocookie.com`, prévu pour être chargé uniquement au clic. Ajouter un outil tiers (Google Analytics, pixel publicitaire, carte Google, vidéo YouTube intégrée d’office…) obligerait à ajouter un bandeau de consentement et à mettre à jour la politique de confidentialité.
+
+### Statistiques de visite
+
+`assets/js/site.js` envoie à `stats.php`, à chaque page vue : le chemin de la page, le nom du site d’origine (ex. `google.com`), si c’est une arrivée depuis l’extérieur, le type d’écran (mobile, tablette, ordinateur) et trois événements (`clic-commander`, `demande`, `404`). `stats.php` n’enregistre que des **totaux par jour** dans `donnees/statistiques/AAAA-MM.json` : ni adresse IP, ni identifiant, ni cookie. Les robots et les navigateurs qui demandent à ne pas être suivis (Do Not Track, Global Privacy Control) ne sont pas comptés.
+
+Tableau de bord : `https://velora-studio.ch/statistiques/` (mot de passe, voir « Avant la mise en ligne »). Le bouton « Ne plus compter mes visites sur cet appareil » exclut vos propres appareils.
+
+### Anti-spam du formulaire
+
+Sans captcha ni service tiers : champ piège invisible (`site_web`), envoi refusé en moins de 3 secondes, message ignoré s’il contient plus de 6 liens, et au plus 5 demandes par heure et par connexion (40 au total). L’adresse IP n’est jamais stockée : seulement une empreinte chiffrée avec une clé propre au site, effacée après une heure. Réglages en haut de `contact.php`.
 
 ## Version allemande
 

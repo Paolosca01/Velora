@@ -2,21 +2,41 @@
 # Sans effet sur Netlify ou Vercel : voir README.md.
 
 Options -Indexes
-DirectoryIndex index.html
+DirectoryIndex index.html index.php
 AddDefaultCharset utf-8
 ErrorDocument 404 /404.html
 
 <IfModule mod_rewrite.c>
   RewriteEngine On
-  # Toujours en HTTPS
+
+  # Une seule adresse : https://velora-studio.ch (sans www), toujours en HTTPS.
+  RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
+  RewriteRule ^ https://%1%{REQUEST_URI} [L,R=301]
   RewriteCond %{HTTPS} !=on
   RewriteCond %{HTTP:X-Forwarded-Proto} !=https
   RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
-  # Les fichiers de travail ne sont pas publics
-  RewriteRule ^(tools|\.git)(/|$) - [F,L]
+
+  # /index.html et /dossier/index.html → adresse courte (évite les doublons).
+  RewriteCond %{THE_REQUEST} \s/+((?:[^\s?]*/)?)index\.html[\s?]
+  RewriteRule ^ https://%{HTTP_HOST}/%1 [L,R=301]
+
+  # Anciennes adresses ou pages déplacées : ajouter une ligne par lien, par exemple
+  # RewriteRule ^ancienne-page/?$ https://%{HTTP_HOST}/nouvelle-page/ [L,R=301]
+  RewriteRule ^(cgu|cgv|conditions)/?$ https://%{HTTP_HOST}/conditions-generales/ [L,R=301]
+  RewriteRule ^(contact|commander)/?$ https://%{HTTP_HOST}/#commander [L,R=301,NE]
+  RewriteRule ^(confidentialite|mentions-legales|conditions-generales|merci|exemple-de-bien)\.html$ https://%{HTTP_HOST}/$1/ [L,R=301]
+  # Dossier appelé sans « / » final : redirection directe en HTTPS.
+  RewriteCond %{REQUEST_FILENAME} -d
+  RewriteRule ^(.+[^/])$ https://%{HTTP_HOST}/$1/ [L,R=301]
+
+  # Transmet l'identification au tableau de bord des statistiques (PHP en FastCGI).
+  RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+  # Les fichiers de travail et les données ne sont pas publics.
+  RewriteRule ^(tools|donnees|\.git)(/|$) - [F,L]
 </IfModule>
 
-<FilesMatch "\.(md|py|mjs|sh|txt)$">
+<FilesMatch "\.(md|py|mjs|sh|txt|json|lock)$">
   Require all denied
 </FilesMatch>
 <Files "robots.txt">
@@ -24,16 +44,15 @@ ErrorDocument 404 /404.html
 </Files>
 
 <IfModule mod_headers.c>
+  Header always set Strict-Transport-Security "max-age=31536000"
   Header always set X-Content-Type-Options "nosniff"
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
   Header always set X-Frame-Options "SAMEORIGIN"
   Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
-  # Aucun script, police ou image d'un service tiers. Seule exception prévue : une vidéo YouTube
-  # (youtube-nocookie.com), chargée uniquement au clic.
-  Header always set Content-Security-Policy "default-src 'self'; img-src 'self' data:; media-src 'self'; font-src 'self'; style-src 'self'; script-src 'self'; connect-src 'self'; frame-src https://www.youtube-nocookie.com; form-action 'self'; base-uri 'self'; frame-ancestors 'self'; object-src 'none'"
-  # À activer une fois le HTTPS vérifié sur le domaine définitif :
-  # Header always set Strict-Transport-Security "max-age=31536000"
-  <FilesMatch "\.html$">
+  # Aucun script, police, image ou mesure d'audience d'un service tiers. Seule exception prévue :
+  # une vidéo YouTube (youtube-nocookie.com), chargée uniquement au clic.
+  Header always set Content-Security-Policy "default-src 'self'; img-src 'self' data:; media-src 'self'; font-src 'self'; style-src 'self'; script-src 'self'; connect-src 'self'; manifest-src 'self'; frame-src https://www.youtube-nocookie.com; form-action 'self'; base-uri 'self'; frame-ancestors 'self'; object-src 'none'"
+  <FilesMatch "\.(html|php)$">
     Header set Cache-Control "no-cache"
   </FilesMatch>
 </IfModule>
@@ -45,11 +64,13 @@ ErrorDocument 404 /404.html
   AddType font/woff2 .woff2
   AddType video/mp4 .mp4
   AddType application/javascript .js
-  AddCharset utf-8 .html .css .js .svg
+  AddType application/manifest+json .webmanifest
+  AddType application/xml .xml
+  AddCharset utf-8 .html .css .js .svg .xml .webmanifest
 </IfModule>
 
 <IfModule mod_deflate.c>
-  AddOutputFilterByType DEFLATE text/html text/css text/plain application/javascript text/javascript image/svg+xml application/json
+  AddOutputFilterByType DEFLATE text/html text/css text/plain application/javascript text/javascript image/svg+xml application/json application/manifest+json application/xml
 </IfModule>
 
 <IfModule mod_expires.c>
@@ -70,4 +91,5 @@ ErrorDocument 404 /404.html
   ExpiresByType image/x-icon "access plus 30 days"
   ExpiresByType image/vnd.microsoft.icon "access plus 30 days"
   ExpiresByType video/mp4 "access plus 7 days"
+  ExpiresByType application/manifest+json "access plus 7 days"
 </IfModule>

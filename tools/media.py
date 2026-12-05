@@ -39,9 +39,15 @@ logo = Image.open(SRC / "logo-original.jpg").convert("RGB")
 symbole = logo.crop((321, 165, 1021, 865))  # carré 700 px, fond noir d'origine
 for s in (96, 192, 288):
     symbole.resize((s, s), Image.Resampling.LANCZOS).save(IMG / f"logo-symbole-{s}.webp", "WEBP", quality=90)
-symbole.resize((192, 192), Image.Resampling.LANCZOS).save(IMG / "logo-symbole-192.png", optimize=True)
-symbole.resize((180, 180), Image.Resampling.LANCZOS).save(ROOT / "apple-touch-icon.png", optimize=True)
-symbole.resize((512, 512), Image.Resampling.LANCZOS).save(IMG / "icon-512.png", optimize=True)
+def png_icone(taille, chemin):
+    """Icône PNG en palette de 256 couleurs (tramage) : environ deux fois plus légère, sans perte visible."""
+    im = symbole.resize((taille, taille), Image.Resampling.LANCZOS)
+    im.quantize(colors=256, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.FLOYDSTEINBERG).save(chemin, optimize=True)
+
+
+png_icone(192, IMG / "icon-192.png")          # manifeste (Android)
+png_icone(512, IMG / "icon-512.png")          # manifeste (Android, écran d'accueil)
+png_icone(180, ROOT / "apple-touch-icon.png")  # iPhone, iPad
 symbole.resize((32, 32), Image.Resampling.LANCZOS).save(ROOT / "favicon.ico", sizes=[(32, 32), (16, 16)])
 symbole.resize((32, 32), Image.Resampling.LANCZOS).save(IMG / "favicon-32.png", optimize=True)
 

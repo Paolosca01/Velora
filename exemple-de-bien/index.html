@@ -5,14 +5,25 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Exemple de mini-site : appartement de 3.5 pièces avec balcon, Lausanne · Velora</title>
 <meta name="description" content="Exemple de mini-site réalisé par Velora pour un bien fictif : visite vidéo, rendus 3D, galerie, chiffres clés, quartier et contact du courtier.">
+<meta property="og:url" content="https://velora-studio.ch/exemple-de-bien/">
 <meta name="robots" content="noindex, follow">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_CH">
+<meta property="og:site_name" content="Velora">
+<meta property="og:title" content="Exemple de mini-site Velora : appartement de 3.5 pièces, Lausanne">
+<meta property="og:description" content="Un lien unique par bien : visite vidéo, rendus 3D, galerie, chiffres clés et quartier. Bien fictif présenté par Velora.">
+<meta property="og:image" content="https://velora-studio.ch/assets/img/og-velora.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#F4F1EA">
 <link rel="icon" href="../favicon.ico" sizes="32x32">
 <link rel="icon" href="../assets/img/favicon-32.png" type="image/png">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
 <link rel="preload" href="../assets/fonts/inter-tight-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../assets/css/site.css?v=1">
-<script src="../assets/js/site.js?v=1" defer></script>
+<link rel="stylesheet" href="../assets/css/site.css?v=3">
+<script src="../assets/js/site.js?v=3" defer></script>
 </head>
 <body class="minisite">
 <a class="lien-evitement" href="#contenu">Aller au contenu</a>
@@ -40,8 +51,11 @@
 
   <section class="wrap ms-video" aria-label="Visite vidéo">
     <div class="video-bloc ms-lecteur" data-visite>
+      <picture class="ms-affiche">
+        <source type="image/avif" srcset="../assets/img/visite-appartement-photo-854.avif 854w, ../assets/img/visite-appartement-photo-1280.avif 1280w" sizes="(min-width: 1440px) 1280px, 94vw">
+        <img src="../assets/img/visite-appartement-photo-1280.webp" srcset="../assets/img/visite-appartement-photo-854.webp 854w, ../assets/img/visite-appartement-photo-1280.webp 1280w" sizes="(min-width: 1440px) 1280px, 94vw" width="1280" height="720" alt="" fetchpriority="high">
+      </picture>
       <video preload="none" playsinline width="1280" height="720"
-        poster="../assets/img/visite-appartement-photo-1280.webp"
         data-src="../assets/video/visite-appartement-1280.mp4"
         aria-label="Visite vidéo de l’appartement, réalisée à partir des photos du bien"></video>
       <button type="button" class="ms-lire" data-visite-lire>
@@ -98,7 +112,7 @@
     </ul>
     <dialog class="ms-dialogue" data-galerie-dialogue aria-label="Galerie">
       <figure>
-        <picture><source type="image/avif" srcset="../assets/img/galerie-sejour-640.avif"><img src="../assets/img/galerie-sejour-640.webp" width="640" height="480" alt="Exemple : le séjour"></picture>
+        <picture><source type="image/avif" srcset="../assets/img/galerie-sejour-640.avif"><img src="../assets/img/galerie-sejour-640.webp" width="640" height="480" loading="lazy" alt="Exemple : le séjour"></picture>
         <figcaption></figcaption>
       </figure>
       <div class="ms-dialogue-commandes">

@@ -1,5 +1,4 @@
 User-agent: *
-Allow: /
+Disallow: /statistiques/
 
-# Quand le domaine est connu, ajouter le plan du site :
-# Sitemap: https://VOTRE-DOMAINE.ch/sitemap.xml
+Sitemap: https://velora-studio.ch/sitemap.xml

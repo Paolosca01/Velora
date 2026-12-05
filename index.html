@@ -5,14 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vidéo immobilière et rendus 3D en Suisse romande · Velora</title>
 <meta name="description" content="Vos photos deviennent une vidéo de visite et des rendus 3D, sans shooting. Pour courtiers, régies et propriétaires en Suisse romande. Dès CHF 50.–">
+<link rel="canonical" href="https://velora-studio.ch/">
+<meta property="og:url" content="https://velora-studio.ch/">
 <meta name="theme-color" content="#F4F1EA">
-<!-- Quand la version allemande existera : <link rel="alternate" hreflang="fr-CH" href="https://DOMAINE/"> et <link rel="alternate" hreflang="de-CH" href="https://DOMAINE/de/"> -->
+<!-- Quand la version allemande existera : <link rel="alternate" hreflang="fr-CH" href="https://velora-studio.ch/"> et <link rel="alternate" hreflang="de-CH" href="https://velora-studio.ch/de/"> -->
 <meta property="og:type" content="website">
 <meta property="og:locale" content="fr_CH">
 <meta property="og:site_name" content="Velora">
 <meta property="og:title" content="Vos photos deviennent une visite.">
 <meta property="og:description" content="Vidéo de visite et rendus 3D à partir des photos de votre bien. Genève, Vaud, Valais, Fribourg, Neuchâtel, Jura.">
-<meta property="og:image" content="assets/img/og-velora.jpg">
+<meta property="og:image" content="https://velora-studio.ch/assets/img/og-velora.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Velora, « Vos photos deviennent une visite. », à côté d’un exemple de rendu 3D d’appartement">
@@ -20,31 +22,64 @@
 <link rel="icon" href="favicon.ico" sizes="32x32">
 <link rel="icon" href="assets/img/favicon-32.png" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
 <link rel="preload" href="assets/fonts/inter-tight-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/site.css?v=1">
-<script src="assets/js/site.js?v=1" defer></script>
+<link rel="stylesheet" href="assets/css/site.css?v=3">
+<script src="assets/js/site.js?v=3" defer></script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "ProfessionalService",
   "name": "Velora",
   "description": "Vidéo de visite et rendus 3D réalisés à partir des photos existantes de biens immobiliers, sans shooting ni déplacement.",
-  "image": "assets/img/og-velora.jpg",
+  "image": "https://velora-studio.ch/assets/img/og-velora.jpg",
   "areaServed": [
-    {"@type": "AdministrativeArea", "name": "Canton de Genève"},
-    {"@type": "AdministrativeArea", "name": "Canton de Vaud"},
-    {"@type": "AdministrativeArea", "name": "Canton du Valais"},
-    {"@type": "AdministrativeArea", "name": "Canton de Fribourg"},
-    {"@type": "AdministrativeArea", "name": "Canton de Neuchâtel"},
-    {"@type": "AdministrativeArea", "name": "Canton du Jura"}
+    {
+      "@type": "AdministrativeArea",
+      "name": "Canton de Genève"
+    },
+    {
+      "@type": "AdministrativeArea",
+      "name": "Canton de Vaud"
+    },
+    {
+      "@type": "AdministrativeArea",
+      "name": "Canton du Valais"
+    },
+    {
+      "@type": "AdministrativeArea",
+      "name": "Canton de Fribourg"
+    },
+    {
+      "@type": "AdministrativeArea",
+      "name": "Canton de Neuchâtel"
+    },
+    {
+      "@type": "AdministrativeArea",
+      "name": "Canton du Jura"
+    }
   ],
   "priceRange": "CHF 50.– à CHF 200.–",
   "currenciesAccepted": "CHF",
   "paymentAccepted": "TWINT, virement, facture QR",
   "makesOffer": [
-    {"@type": "Offer", "name": "Essentiel", "price": "50", "priceCurrency": "CHF", "description": "Vidéo de visite au format annonce 16:9 et rendus 3D du bien."},
-    {"@type": "Offer", "name": "Complet", "price": "200", "priceCurrency": "CHF", "description": "Tout l’Essentiel, un mini-site dédié au bien et la vidéo en 16:9, 9:16 et 30 s."}
-  ]
+    {
+      "@type": "Offer",
+      "name": "Essentiel",
+      "price": "50",
+      "priceCurrency": "CHF",
+      "description": "Vidéo de visite au format annonce 16:9 et rendus 3D du bien."
+    },
+    {
+      "@type": "Offer",
+      "name": "Complet",
+      "price": "200",
+      "priceCurrency": "CHF",
+      "description": "Tout l’Essentiel, un mini-site dédié au bien et la vidéo en 16:9, 9:16 et 30 s."
+    }
+  ],
+  "url": "https://velora-studio.ch/",
+  "logo": "https://velora-studio.ch/assets/img/icon-512.png"
 }
 </script>
 </head>
@@ -66,7 +101,7 @@
         <li><a href="#faq">FAQ</a></li>
       </ul>
     </nav>
-    <a class="btn btn-plein btn-entete" href="#commander">Commander</a>
+    <a class="btn btn-plein btn-entete" href="#commander">Commander une vidéo</a>
     <button class="menu-bouton" type="button" aria-expanded="false" aria-controls="nav" data-menu>Menu</button>
   </div>
 </header>
@@ -81,7 +116,7 @@
     <div class="hero-cote">
       <p class="chapeau">À partir des photos existantes de votre bien, nous créons une vidéo de visite et des rendus 3D. Sans shooting, sans déplacement.</p>
       <div class="actions">
-        <a class="btn btn-plein" href="#commander">Commander la vidéo de votre bien</a>
+        <a class="btn btn-plein" href="#commander">Commander une vidéo</a>
         <a class="lien-fleche" href="#exemples">Voir un exemple</a>
       </div>
       <ul class="reperes">
@@ -94,15 +129,14 @@
   <div class="wrap">
     <figure class="comparateur comparateur-hero" data-comparateur>
       <div class="comp-media">
-        <video class="comp-video" muted loop playsinline preload="none" width="1280" height="720"
-          poster="assets/img/hero-appartement-photo-1280.webp"
-          data-video data-chargement="immediat"
-          data-src-hd="assets/video/hero-appartement-1280.mp4" data-src-sd="assets/video/hero-appartement-854.mp4"
-          aria-label="Exemple : vidéo de visite, la caméra se déplace au-dessus de l’appartement"></video>
         <picture class="comp-photo">
           <source type="image/avif" srcset="assets/img/hero-appartement-photo-854.avif 854w, assets/img/hero-appartement-photo-1280.avif 1280w" sizes="(min-width: 1440px) 1280px, 94vw">
           <img src="assets/img/hero-appartement-photo-1280.webp" srcset="assets/img/hero-appartement-photo-854.webp 854w, assets/img/hero-appartement-photo-1280.webp 1280w" sizes="(min-width: 1440px) 1280px, 94vw" width="1280" height="720" alt="Exemple : photo fixe de l’appartement, vu en plongée" fetchpriority="high">
         </picture>
+        <video class="comp-video" muted loop playsinline preload="none" width="1280" height="720"
+          data-video data-chargement="immediat"
+          data-src-hd="assets/video/hero-appartement-1280.mp4" data-src-sd="assets/video/hero-appartement-854.mp4"
+          aria-label="Exemple : vidéo de visite, la caméra se déplace au-dessus de l’appartement"></video>
         <div class="comp-ligne" aria-hidden="true"><span class="comp-poignee"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span></div>
         <span class="comp-etiquette comp-etiquette-photo">Photo</span>
         <span class="comp-etiquette comp-etiquette-video">Vidéo<span class="comp-etiquette-suite"> · seule la caméra bouge</span></span>
@@ -164,15 +198,14 @@
     <article class="exemple" aria-labelledby="t-exemple-01">
       <figure class="comparateur" data-comparateur>
         <div class="comp-media">
-          <video class="comp-video" muted loop playsinline preload="none" width="1280" height="720"
-            poster="assets/img/exemple-appartement-photo-1280.webp"
-            data-video data-chargement="visible"
-            data-src-hd="assets/video/exemple-appartement-1280.mp4" data-src-sd="assets/video/exemple-appartement-854.mp4"
-            aria-label="Exemple 01 : vidéo de visite de l’appartement"></video>
           <picture class="comp-photo">
             <source type="image/avif" srcset="assets/img/exemple-appartement-photo-854.avif 854w, assets/img/exemple-appartement-photo-1280.avif 1280w" sizes="(min-width: 1440px) 1280px, 94vw">
             <img src="assets/img/exemple-appartement-photo-1280.webp" srcset="assets/img/exemple-appartement-photo-854.webp 854w, assets/img/exemple-appartement-photo-1280.webp 1280w" sizes="(min-width: 1440px) 1280px, 94vw" width="1280" height="720" loading="lazy" alt="Exemple 01 : rendu 3D de l’appartement de 3.5 pièces en vue plongeante">
           </picture>
+          <video class="comp-video" muted loop playsinline preload="none" width="1280" height="720"
+            data-video data-chargement="visible"
+            data-src-hd="assets/video/exemple-appartement-1280.mp4" data-src-sd="assets/video/exemple-appartement-854.mp4"
+            aria-label="Exemple 01 : vidéo de visite de l’appartement"></video>
           <div class="comp-ligne" aria-hidden="true"><span class="comp-poignee"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span></div>
           <span class="comp-etiquette comp-etiquette-photo">Photo</span>
           <span class="comp-etiquette comp-etiquette-video">Vidéo</span>
@@ -195,15 +228,14 @@
     <article class="exemple" aria-labelledby="t-exemple-02">
       <figure class="comparateur" data-comparateur>
         <div class="comp-media">
-          <video class="comp-video" muted loop playsinline preload="none" width="1280" height="720"
-            poster="assets/img/exemple-maison-photo-1280.webp"
-            data-video data-chargement="visible"
-            data-src-hd="assets/video/exemple-maison-1280.mp4" data-src-sd="assets/video/exemple-maison-854.mp4"
-            aria-label="Exemple 02 : vidéo de visite de la maison"></video>
           <picture class="comp-photo">
             <source type="image/avif" srcset="assets/img/exemple-maison-photo-854.avif 854w, assets/img/exemple-maison-photo-1280.avif 1280w" sizes="(min-width: 1440px) 1280px, 94vw">
             <img src="assets/img/exemple-maison-photo-1280.webp" srcset="assets/img/exemple-maison-photo-854.webp 854w, assets/img/exemple-maison-photo-1280.webp 1280w" sizes="(min-width: 1440px) 1280px, 94vw" width="1280" height="720" loading="lazy" alt="Exemple 02 : rendu 3D du niveau principal de la maison">
           </picture>
+          <video class="comp-video" muted loop playsinline preload="none" width="1280" height="720"
+            data-video data-chargement="visible"
+            data-src-hd="assets/video/exemple-maison-1280.mp4" data-src-sd="assets/video/exemple-maison-854.mp4"
+            aria-label="Exemple 02 : vidéo de visite de la maison"></video>
           <div class="comp-ligne" aria-hidden="true"><span class="comp-poignee"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span></div>
           <span class="comp-etiquette comp-etiquette-photo">Photo</span>
           <span class="comp-etiquette comp-etiquette-video">Vidéo</span>
@@ -243,11 +275,12 @@
     <h2 id="t-mini-site" class="titre-section col-titre">Un <em>mini-site</em> pour chaque bien.</h2>
     <div class="col-texte texte-pile">
       <p class="texte">Inclus dans la formule Complet. Un lien unique, à mettre dans l’annonce ou à envoyer par e-mail et WhatsApp. Tout le bien sur une seule page&nbsp;: vidéo, rendus 3D, galerie, chiffres clés, quartier et contact.</p>
-      <a class="btn btn-plein" href="exemple-de-bien/">Ouvrir l’exemple en plein écran</a>
+      <a class="lien-fleche" href="exemple-de-bien/">Ouvrir l’exemple en plein écran</a>
     </div>
   </div>
   <div class="wrap">
-    <a class="apercu" href="exemple-de-bien/" aria-label="Ouvrir l’exemple de mini-site : appartement de 3.5 pièces avec balcon, Lausanne">
+    <!-- Aperçu cliquable à la souris et au toucher ; au clavier et pour les lecteurs d’écran, le lien « Ouvrir l’exemple » ci-dessus suffit. -->
+    <a class="apercu" href="exemple-de-bien/" tabindex="-1" aria-hidden="true">
       <span class="apercu-barre" aria-hidden="true"><span></span><span></span><span></span><span class="apercu-adresse">Lien unique du bien</span></span>
       <span class="apercu-bandeau">Exemple — bien fictif présenté par Velora</span>
       <span class="apercu-corps">
@@ -515,10 +548,10 @@
       <p class="texte">Envoyez-nous le lien de l’annonce ou les photos du bien. Nous vous confirmons le prix et le délai, puis nous commençons. Vous écrivez directement à <span class="a-valider">[PRÉNOM]</span>, qui a fondé Velora.</p>
       <p class="commander-tel">Vous préférez appeler&nbsp;? <span class="a-valider">[TÉLÉPHONE]</span></p>
     </div>
-    <form class="formulaire col-form" action="contact.php" method="post" novalidate data-formulaire>
+    <form class="formulaire col-form" action="contact.php" method="post" data-formulaire>
       <div class="champ">
         <label for="f-nom">Nom et prénom</label>
-        <input id="f-nom" name="nom" type="text" autocomplete="name" required maxlength="120" aria-describedby="f-nom-erreur">
+        <input id="f-nom" name="nom" type="text" autocomplete="name" required minlength="2" maxlength="120" aria-describedby="f-nom-erreur">
         <p class="champ-erreur" id="f-nom-erreur" hidden>Indiquez votre nom.</p>
       </div>
       <div class="champ">
@@ -557,7 +590,7 @@
       <input type="hidden" name="t" value="" data-horodatage>
       <div class="champ-large formulaire-envoi">
         <button class="btn btn-plein" type="submit">Envoyer ma demande</button>
-        <p class="formulaire-mention">Vos données servent uniquement à répondre à votre demande. Voir la <a href="confidentialite/">politique de confidentialité</a>.</p>
+        <p class="formulaire-mention">Vos données servent uniquement à répondre à votre demande. Voir la <a href="confidentialite/">politique de confidentialité</a> et les <a href="conditions-generales/">conditions générales</a>.</p>
       </div>
       <div class="formulaire-statut champ-large" role="status" aria-live="polite" tabindex="-1" data-statut hidden></div>
     </form>
@@ -578,7 +611,7 @@
       <p><span class="a-valider">[VILLE]</span> · Suisse romande</p>
       <p><span class="a-valider">[E-MAIL]</span> · <span class="a-valider">[TÉLÉPHONE]</span></p>
       <p><span class="a-valider">[N° IDE, si existant]</span></p>
-      <p class="pied-liens"><a href="mentions-legales/">Mentions légales</a> · <a href="confidentialite/">Politique de confidentialité</a></p>
+      <p class="pied-liens"><a href="mentions-legales/">Mentions légales</a> · <a href="confidentialite/">Politique de confidentialité</a> · <a href="conditions-generales/">Conditions générales</a></p>
     </div>
     <p class="pied-signature">Seule la <em>caméra</em> bouge.</p>
     <p class="pied-copyright">© 2026 Velora</p>

@@ -233,8 +233,10 @@ sup { font-size: .6em; line-height: 0; }
   touch-action: pan-y;
 }
 .comp-video, .comp-photo, .comp-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.comp-photo { clip-path: inset(0 calc(100% - var(--pos)) 0 0); transition: clip-path 0ms; }
-.comparateur.anime .comp-photo, .comparateur.anime .comp-ligne { transition-duration: var(--t); transition-timing-function: var(--courbe); }
+/* La vidéo est au-dessus de la photo, découpée depuis la gauche. Tant que sa première image n'est pas
+   prête, elle reste transparente : la photo, déjà chargée à la bonne taille, sert d'affiche. */
+.comp-video { clip-path: inset(0 0 0 var(--pos)); transition: clip-path 0ms; }
+.comparateur.anime .comp-video, .comparateur.anime .comp-ligne { transition-duration: var(--t); transition-timing-function: var(--courbe); }
 .comp-ligne {
   position: absolute; top: 0; bottom: 0; left: var(--pos); width: 2px; margin-left: -1px;
   background: var(--or); pointer-events: none; transition: left 0ms;
@@ -459,7 +461,7 @@ sup { font-size: .6em; line-height: 0; }
 }
 .champ textarea { border: 1px solid var(--encre); padding: 10px 12px; resize: vertical; }
 .champ input:focus-visible, .champ textarea:focus-visible { outline: 2px solid var(--or); outline-offset: 2px; }
-.champ input::placeholder, .champ textarea::placeholder { color: #8A847A; }
+.champ input::placeholder, .champ textarea::placeholder { color: #6F6A62; }
 .champ input[aria-invalid="true"] { border-bottom-color: #A3261B; border-bottom-width: 2px; }
 .champ-erreur { color: #A3261B; font-size: .875rem; font-weight: 500; }
 .champ-aide { color: var(--pierre); font-size: .875rem; }
@@ -542,7 +544,7 @@ sup { font-size: .6em; line-height: 0; }
 .ms-prix { font-size: 1.125rem; color: var(--pierre); }
 
 .ms-lecteur { position: relative; aspect-ratio: 16 / 9; background: var(--encre); border: 1px solid var(--trait); overflow: hidden; }
-.ms-lecteur video { width: 100%; height: 100%; object-fit: cover; }
+.ms-lecteur video, .ms-affiche, .ms-affiche img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .ms-lire {
   position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
   display: inline-flex; align-items: center; gap: 12px; min-height: 52px; padding: 14px 24px;
@@ -630,6 +632,21 @@ sup { font-size: .6em; line-height: 0; }
 .ms-pied a:hover { color: var(--or-clair); }
 .ms-pied :focus-visible { outline-color: var(--or-clair); }
 @media (max-width: 899px) { body:has(.barre-mobile) .ms-pied { padding-bottom: 104px; } }
+
+/* ---------- Tableau de bord des statistiques (privé) ---------- */
+.stats .page-simple h1 { margin-bottom: 16px; }
+.stats-periodes { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-bottom: 8px; font-weight: 500; }
+.stats-periodes strong { color: var(--or); }
+.stats-resume { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--gouttiere); margin-top: 24px; border-top: 1px solid var(--encre); }
+@media (min-width: 900px) { .stats-resume { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+.stats-resume > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; padding: 14px 0; border-bottom: 1px solid var(--trait); }
+.stats-resume dt { font-size: .875rem; color: var(--pierre); }
+.stats-resume dd { font-size: clamp(1.5rem, 3vw, 2.25rem); font-weight: 500; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.stats-table { width: 100%; max-width: 46em; border-collapse: collapse; background: var(--blanc); border-top: 1px solid var(--encre); font-size: .9375rem; }
+.stats-table th, .stats-table td { text-align: left; padding: 8px 12px 8px 0; border-bottom: 1px solid var(--trait); font-weight: 400; overflow-wrap: anywhere; }
+.stats-table thead th { font-size: .75rem; letter-spacing: .1em; text-transform: uppercase; color: var(--pierre); font-weight: 500; }
+.stats-table td { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.stats-table thead th + th { text-align: right; }
 
 /* ---------- Mouvement réduit ---------- */
 @media (prefers-reduced-motion: reduce) {
