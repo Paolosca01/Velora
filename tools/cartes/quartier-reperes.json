@@ -2,6 +2,7 @@
   {
     "num": 1,
     "nom": "Gare de Lausanne",
+    "court": "Gare",
     "lonlat": [
       6.62917,
       46.517
@@ -13,6 +14,7 @@
   {
     "num": 2,
     "nom": "Parc de Milan",
+    "court": "Parc",
     "lonlat": [
       6.62279,
       46.51431
@@ -24,6 +26,7 @@
   {
     "num": 3,
     "nom": "École de Montriond",
+    "court": "École",
     "lonlat": [
       6.62375,
       46.51604
@@ -35,17 +38,19 @@
   {
     "num": 4,
     "nom": "Commerces, boulevard de Grancy",
+    "court": "Commerces",
     "lonlat": [
-      6.62899,
-      46.51537
+      6.6282,
+      46.51572
     ],
-    "metres": 402,
-    "vol": 282,
-    "minutes": 5
+    "metres": 451,
+    "vol": 271,
+    "minutes": 6
   },
   {
     "num": 5,
     "nom": "Ouchy, bord du lac",
+    "court": "Lac",
     "lonlat": [
       6.627,
       46.506

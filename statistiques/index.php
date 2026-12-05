@@ -36,8 +36,8 @@ function pageHtml(string $titre, string $corps): void
 <title>' . e($titre) . ' · Velora</title>
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="../favicon.ico" sizes="32x32">
-<link rel="stylesheet" href="../assets/css/site.css?v=3">
-<script src="../assets/js/site.js?v=3" defer></script>
+<link rel="stylesheet" href="../assets/css/site.css?v=4">
+<script src="../assets/js/site.js?v=4" defer></script>
 </head>
 <body class="stats">
 <main id="contenu" class="page-simple">

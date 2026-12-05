@@ -338,6 +338,8 @@ sup { font-size: .6em; line-height: 0; }
 .apercu-carte { position: relative; display: block; border: 1px solid var(--trait); overflow: hidden; aspect-ratio: 3 / 2; background: #FBFAF7; }
 .apercu-carte img { width: 100%; height: 100%; object-fit: cover; }
 .apercu-carte-credit { position: absolute; right: 6px; bottom: 4px; font-size: .6875rem; color: var(--pierre); background: rgba(251, 250, 247, .9); padding: 1px 5px; }
+.apercu-carte-encre { border-color: var(--encre); background: #171513; }
+.apercu-carte-encre .apercu-carte-credit { color: var(--gris-pied); background: rgba(23, 21, 19, .88); }
 .apercu-contact { font-size: .9375rem; color: var(--pierre); }
 
 /* ---------- 06 Promesse ---------- */
@@ -430,14 +432,11 @@ sup { font-size: .6em; line-height: 0; }
 
 /* ---------- 10 Zone ---------- */
 .zone-carte { margin-top: 40px; }
-.carte-romandie { width: 100%; height: auto; }
-.c-autres { fill: #ECE8E0; stroke: #B8B0A2; stroke-width: .8; }
-.c-bord-autres { fill: none; stroke: var(--trait); stroke-width: .7; }
-.c-romandie { fill: #E3D7C1; stroke: var(--or); stroke-width: .9; }
-.c-lacs { fill: #DDE6E8; }
-.c-bord-romandie { fill: none; stroke: var(--or); stroke-width: .7; }
-.c-etiquettes text { font-family: var(--sans); font-size: 13px; font-weight: 600; letter-spacing: .08em; fill: var(--encre); text-anchor: middle; }
-@media (max-width: 599px) { .c-etiquettes text { font-size: 24px; } }
+/* Carte générée par tools/cartes/romandie.mjs : le fond s'adapte à la largeur, les codes des cantons restent en pixels réels. */
+.carte-romandie { width: 100%; height: auto; aspect-ratio: 5 / 4; border: 1px solid var(--trait); background: #F4F1EA; }
+.zone-carte-encre .carte-romandie { border-color: var(--encre); background: #171513; }
+@media (max-width: 599px) { .carte-romandie g, .carte-quartier g { font-size: 12px; } }
+@media (max-width: 359px) { .carte-romandie g, .carte-quartier g { font-size: 11px; } .ms-carte .badge-exemple { top: 8px; left: 8px; padding: 4px 8px; font-size: .6875rem; } }
 .zone-carte figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; margin-top: 12px; font-size: .875rem; color: var(--pierre); }
 .credit { font-size: .8125rem; }
 .zone-cantons { margin-top: 40px; border-top: 1px solid var(--encre); align-self: start; }
@@ -606,17 +605,19 @@ sup { font-size: .6em; line-height: 0; }
 
 .ms-quartier { display: grid; gap: 24px var(--gouttiere); }
 @media (min-width: 900px) { .ms-quartier { grid-template-columns: repeat(12, minmax(0, 1fr)); } .ms-carte { grid-column: 1 / span 8; } .ms-reperes-bloc { grid-column: 9 / span 4; } }
-.ms-carte { position: relative; border: 1px solid var(--trait); background: #FBFAF7; }
-.ms-carte svg, .ms-carte img { width: 100%; height: auto; }
-@media (max-width: 599px) { .ms-carte .carte-repere { transform: scale(1.9); } }
+/* Carte générée par tools/cartes/quartier.mjs : points et étiquettes en pixels réels, lisibles à 375 px. */
+.ms-carte { position: relative; border: 1px solid var(--trait); background: #EEEAE1; }
+.ms-carte svg { width: 100%; height: auto; aspect-ratio: 5 / 4; }
+.ms-carte .badge-exemple { top: 10px; left: 10px; bottom: auto; }
 .ms-carte-credit { position: absolute; right: 0; bottom: 0; font-size: .75rem; color: var(--pierre); background: rgba(251, 250, 247, .92); padding: 2px 8px; }
 .ms-carte-credit a { color: var(--pierre); }
+.ms-carte-encre { border-color: var(--encre); background: #171513; }
+.ms-carte-encre .ms-carte-credit { background: rgba(23, 21, 19, .88); }
+.ms-carte-encre .ms-carte-credit, .ms-carte-encre .ms-carte-credit a { color: var(--gris-pied); }
+.ms-carte-encre .ms-carte-credit a:focus-visible { outline-color: var(--or-clair); }
 .ms-reperes { border-top: 1px solid var(--encre); }
-.ms-reperes li { display: grid; grid-template-columns: 28px 1fr auto; align-items: baseline; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--trait); }
-.ms-reperes-num {
-  display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%;
-  background: var(--encre); color: var(--papier); font-size: .75rem; font-weight: 600; align-self: center;
-}
+.ms-reperes li { display: grid; grid-template-columns: 8px 1fr auto; align-items: baseline; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--trait); }
+.ms-reperes li::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--encre); align-self: center; }
 .ms-reperes-temps { font-variant-numeric: tabular-nums; color: var(--pierre); white-space: nowrap; }
 .ms-reperes-note { margin-top: 14px; font-size: .875rem; color: var(--pierre); }
 

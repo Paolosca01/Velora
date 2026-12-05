@@ -33,8 +33,8 @@ def page(chemin, base, titre, description, contenu, robots=None, corps_attr=""):
 <link rel="apple-touch-icon" href="{base}apple-touch-icon.png">
 <link rel="manifest" href="{base}site.webmanifest">
 <link rel="preload" href="{base}assets/fonts/inter-tight-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="{base}assets/css/site.css?v=3">
-<script src="{base}assets/js/site.js?v=3" defer></script>
+<link rel="stylesheet" href="{base}assets/css/site.css?v=4">
+<script src="{base}assets/js/site.js?v=4" defer></script>
 </head>
 <body{corps_attr}>
 <a class="lien-evitement" href="#contenu">Aller au contenu</a>

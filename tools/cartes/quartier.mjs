@@ -1,12 +1,17 @@
-// Velora — carte du quartier de l'exemple de mini-site (Lausanne, Sous-Gare).
+// Velora — carte du quartier pour le mini-site d'un bien (exemple : Lausanne, Sous-Gare).
 //
-// Source : tuiles vectorielles OpenStreetMap servies par OpenFreeMap (schéma OpenMapTiles), zoom 14.
-// Les tuiles sont téléchargées à part (voir README.md), puis :
-//   NODE_PATH=<node_modules avec d3-geo, @mapbox/vector-tile, pbf> \
-//   node tools/cartes/quartier.mjs <dossier des tuiles z-x-y.pbf> <sortie.svg> <sortie-reperes.json>
+// Données : © les contributeurs d'OpenStreetMap, tuiles vectorielles OpenFreeMap (schéma OpenMapTiles), zoom 14.
+// Usage (voir README.md, « Régénérer les médias et les cartes ») :
+//   python3 tools/cartes/tuiles.py <dossier tuiles>
+//   NODE_PATH=<node_modules avec d3-geo, @mapbox/vector-tile@1, pbf@3> \
+//   node tools/cartes/quartier.mjs <dossier tuiles> encre <sortie>/quartier-page.svg <sortie>/quartier-image.svg tools/cartes/quartier-reperes.json
 //
-// Le SVG n'utilise que des attributs de présentation (pas de <style>) : il s'affiche aussi bien
-// en <img> qu'intégré dans la page, sous une politique CSP stricte.
+// Deux sorties :
+//  · « dans la page » : SVG à intégrer dans le HTML. Le fond de carte est un <svg viewBox> qui s'adapte à la largeur ;
+//    les points et les étiquettes sont posés par-dessus en pourcentages, avec des tailles en pixels réels :
+//    le texte garde 12–13 px que la carte fasse 335 px (mobile) ou 800 px de large.
+//  · « image » : le même fond sans étiquettes, pour une vignette (<img>).
+// Aucun <style> ni attribut style : uniquement des attributs de présentation (compatible CSP « style-src 'self' »).
 // Les temps de marche sont calculés sur le réseau des rues et chemins (plus court chemin), à 80 m/min.
 
 import fs from "fs";
@@ -19,29 +24,44 @@ const { VectorTile } = require("@mapbox/vector-tile");
 const Pbf = require("pbf");
 const d3 = require("d3-geo");
 
-const [dossier, sortieSvg, sortieJson] = process.argv.slice(2);
-if (!dossier || !sortieSvg || !sortieJson) {
-  console.error("Usage : node quartier.mjs <tuiles> <sortie.svg> <sortie.json>");
+const [dossier, theme = "encre", sortiePage, sortieImage, sortieJson] = process.argv.slice(2);
+if (!dossier || !sortiePage || !sortieImage || !sortieJson) {
+  console.error("Usage : node quartier.mjs <tuiles> <clair|encre> <page.svg> <image.svg> <reperes.json>");
   process.exit(1);
 }
 
 // ---------- Réglages ----------
-const L = 900, H = 600;                        // viewBox (3:2)
-const CENTRE = [6.6262, 46.5137];              // position approximative du bien fictif [lon, lat]
-const RAYON_M = 110;                           // rayon du cercle « position approximative »
-const VUE = { ouest: 6.6112, est: 6.6412, sud: 46.5052, nord: 46.5190 };
+const L = 1000, H = 800;                       // cadre 5:4
+// Pour un vrai bien : ne jamais mettre l'adresse ici. Prendre un point décalé de 50 à 100 m, au hasard,
+// pour que le centre du cercle ne désigne pas l'immeuble.
+const CENTRE = [6.6262, 46.5137];              // position APPROXIMATIVE du bien fictif [lon, lat]
+const RAYON_M = 150;                           // rayon du cercle « zone du bien »
+const M_PAR_UNITE = 1.9;                       // échelle : 1 unité = 1,9 m → 1,9 km de large
+const POSITION_CENTRE = [0.5, 0.36];           // le bien dans le tiers haut, le lac en bas
 const VITESSE = 80;                            // m/min, marche tranquille
+// cote : où poser l'étiquette par rapport au point (e = à droite, o = à gauche, s = dessous, n = dessus)
 const REPERES = [
-  { num: 1, nom: "Gare de Lausanne", lonlat: [6.62917, 46.51700] },
-  { num: 2, nom: "Parc de Milan", lonlat: [6.62279, 46.51431] },
-  { num: 3, nom: "École de Montriond", lonlat: [6.62375, 46.51604] },
-  { num: 4, nom: "Commerces, boulevard de Grancy", lonlat: [6.62899, 46.51537] },
-  { num: 5, nom: "Ouchy, bord du lac", lonlat: [6.62700, 46.50600] },
+  { num: 1, nom: "Gare de Lausanne", court: "Gare", lonlat: [6.62917, 46.51700], cote: "e" },
+  { num: 2, nom: "Parc de Milan", court: "Parc", lonlat: [6.62279, 46.51431], cote: "o" },
+  { num: 3, nom: "École de Montriond", court: "École", lonlat: [6.62375, 46.51604], cote: "o" },
+  { num: 4, nom: "Commerces, boulevard de Grancy", court: "Commerces", lonlat: [6.62820, 46.51572], cote: "e" },
+  { num: 5, nom: "Ouchy, bord du lac", court: "Lac", lonlat: [6.62700, 46.50600], cote: "o" },
 ];
-const COULEURS = {
-  fond: "#F1EDE4", lac: "#DDE6E8", vert: "#E3E2D0", rue: "#FFFFFF", rail: "#B8B2A7",
-  or: "#926216", encre: "#141210", papier: "#F4F1EA",
+const THEMES = {
+  clair: {
+    fond: "#EEEAE1", vert: "#E2E1D2", lac: "#D2DBDD", rail: "#DAD4C8", rue: "#FFFFFF",
+    accent: "#926216", accentFond: 0.13, point: "#141210", halo: "#EEEAE1", texte: "#141210", temps: "#5F5A52",
+    largeurs: { mineure: 2.4, moyenne: 3.6, majeure: 6 },
+  },
+  encre: {
+    fond: "#171513", vert: "#1D1E19", lac: "#1C2427", rail: "#2C2824", rue: "#34302B", rueMajeure: "#4B453D",
+    accent: "#D6AA3F", accentFond: 0.16, point: "#F4F1EA", halo: "#171513", texte: "#F4F1EA", temps: "#B8B2A7",
+    largeurs: { mineure: 2, moyenne: 3, majeure: 4.6 },
+  },
 };
+const T = THEMES[theme];
+if (!T) { console.error("Thème inconnu : " + theme); process.exit(1); }
+const POLICE = "Inter Tight, Arial, Helvetica, sans-serif";
 
 // d3-geo travaille sur la sphère : l'anneau extérieur d'un polygone doit tourner dans le sens horaire,
 // sinon le polygone couvre « tout le reste du globe ». On remet chaque polygone dans le bon sens.
@@ -55,9 +75,19 @@ function orienteD3(g) {
   return g;
 }
 
+// ---------- Projection et cadre ----------
+const RAYON_TERRE = 6378137;
+const echelle = (RAYON_TERRE * Math.cos((CENTRE[1] * Math.PI) / 180)) / M_PAR_UNITE;
+const projection = d3.geoMercator().center(CENTRE).scale(echelle)
+  .translate([L * POSITION_CENTRE[0], H * POSITION_CENTRE[1]]);
+projection.clipExtent([[-6, -6], [L + 6, H + 6]]);
+const trace = d3.geoPath(projection).digits(1);
+const [o, n] = projection.invert([0, 0]), [e, s] = projection.invert([L, H]);
+const VUE = { ouest: o, est: e, sud: s, nord: n };
+
 // ---------- Lecture des tuiles ----------
 const entites = [];
-for (const f of fs.readdirSync(dossier).filter((n) => n.endsWith(".pbf"))) {
+for (const f of fs.readdirSync(dossier).filter((x) => x.endsWith(".pbf"))) {
   const [z, x, y] = f.replace(".pbf", "").split("-").map(Number);
   let buf = fs.readFileSync(path.join(dossier, f));
   if (buf[0] === 0x1f && buf[1] === 0x8b) buf = zlib.gunzipSync(buf);
@@ -76,7 +106,7 @@ for (const f of fs.readdirSync(dossier).filter((n) => n.endsWith(".pbf"))) {
 
 // ---------- Simplification (Douglas-Peucker, en mètres) ----------
 const KX = 111320 * Math.cos((CENTRE[1] * Math.PI) / 180), KY = 110570;
-function versM([lon, lat]) { return [lon * KX, lat * KY]; }
+const versM = ([lon, lat]) => [lon * KX, lat * KY];
 function distSeg(p, a, b) {
   const [px, py] = versM(p), [ax, ay] = versM(a), [bx, by] = versM(b);
   const dx = bx - ax, dy = by - ay, l2 = dx * dx + dy * dy;
@@ -106,45 +136,34 @@ function simplifieGeom(g, tol) {
   }
 }
 
-// ---------- Projection ----------
-const cadre = { type: "MultiPoint", coordinates: [[VUE.ouest, VUE.sud], [VUE.est, VUE.nord]] };
-const projection = d3.geoMercator().fitSize([L, H], cadre);
-projection.clipExtent([[-4, -4], [L + 4, H + 4]]);
-const trace = d3.geoPath(projection).digits(1);
-
 function dansVue(g) {
   const [[x0, y0], [x1, y1]] = d3.geoBounds(g);
   return !(x1 < VUE.ouest - 0.002 || x0 > VUE.est + 0.002 || y1 < VUE.sud - 0.002 || y0 > VUE.nord + 0.002);
 }
+const cheminDe = (liste, tol, aireMin = 0) => liste.filter(dansVue)
+  .filter((x) => !aireMin || trace.area(x.geometry) >= aireMin)
+  .map((x) => trace(simplifieGeom(x.geometry, tol)) || "").join("");
 
-function cheminDe(liste, tol, aireMin = 0) {
-  return liste.filter(dansVue)
-    .filter((e) => !aireMin || trace.area(e.geometry) >= aireMin)
-    .map((e) => trace(simplifieGeom(e.geometry, tol)) || "").join("");
-}
-
-const p = (e) => e.properties;
-const lacs = entites.filter((e) => e.couche === "water" && ["lake", "river", "pond"].includes(p(e).class));
-const verts = entites.filter((e) =>
-  (e.couche === "landcover" && p(e).class === "grass" && ["park", "garden", "recreation_ground", "grass", "meadow"].includes(p(e).subclass)) ||
-  (e.couche === "landcover" && p(e).class === "wood") ||
-  (e.couche === "landuse" && ["cemetery", "playground", "pitch"].includes(p(e).class)));
-const estTunnel = (e) => p(e).brunnel === "tunnel";
-const rues = (classes) => entites.filter((e) => e.couche === "transportation" && classes.includes(p(e).class) && !estTunnel(e));
+// ---------- Ce que la carte montre (et ce qu'elle cache) ----------
+// Montré : le lac, les grands espaces verts, les rues en trois largeurs, le faisceau ferroviaire en une seule bande.
+// Caché : bâtiments, commerces, icônes, noms de rues, chemins piétons, petites pelouses.
+const p = (x) => x.properties;
+const lacs = entites.filter((x) => x.couche === "water" && ["lake", "river", "pond"].includes(p(x).class));
+const verts = entites.filter((x) =>
+  (x.couche === "landcover" && p(x).class === "grass" && ["park", "garden", "recreation_ground", "grass", "meadow"].includes(p(x).subclass)) ||
+  (x.couche === "landcover" && p(x).class === "wood") ||
+  (x.couche === "landuse" && ["cemetery", "pitch"].includes(p(x).class)) ||
+  (x.couche === "park"));
+const estTunnel = (x) => p(x).brunnel === "tunnel";
+const rues = (classes) => entites.filter((x) => x.couche === "transportation" && classes.includes(p(x).class) && !estTunnel(x));
 const ruesMajeures = rues(["motorway", "trunk", "primary", "secondary"]);
 const ruesMoyennes = rues(["tertiary"]);
-const ruesMineures = rues(["minor", "busway"]);
-const chemins = entites.filter((e) => e.couche === "transportation" && p(e).class === "path" &&
-  ["pedestrian"].includes(p(e).subclass) && !estTunnel(e));
-const rails = entites.filter((e) => e.couche === "transportation" && p(e).class === "rail" && !estTunnel(e));
+const ruesMineures = rues(["minor"]);
+const rails = entites.filter((x) => x.couche === "transportation" && p(x).class === "rail" && !estTunnel(x) && !p(x).service);
 
 // ---------- Réseau piéton et temps de marche ----------
-const PAS = 8;        // densification des segments (m)
-const LIEN = 6;       // rayon de raccordement entre nœuds proches (m)
-const marge = 0.004;
-const noeuds = [];    // [x, y] en mètres
-const voisins = [];   // listes [index, distance]
-const grille = new Map();
+const PAS = 8, LIEN = 6, marge = 0.004;
+const noeuds = [], voisins = [], grille = new Map();
 const cle = (x, y) => Math.floor(x / LIEN) + ":" + Math.floor(y / LIEN);
 function ajouteNoeud(x, y) {
   const k = cle(x, y);
@@ -156,33 +175,30 @@ function ajouteNoeud(x, y) {
   return i;
 }
 function relie(a, b, d) { if (a !== b) { voisins[a].push([b, d]); voisins[b].push([a, d]); } }
-const marchables = entites.filter((e) => e.couche === "transportation" &&
-  !["rail", "transit", "ferry", "motorway", "pier", "aerialway"].includes(p(e).class) && p(e).subclass !== "platform");
-for (const e of marchables) {
-  const g = e.geometry;
+const marchables = entites.filter((x) => x.couche === "transportation" &&
+  !["rail", "transit", "ferry", "motorway", "pier", "aerialway"].includes(p(x).class) && p(x).subclass !== "platform");
+for (const x of marchables) {
+  const g = x.geometry;
   const lignes = g.type === "LineString" ? [g.coordinates] : g.type === "MultiLineString" ? g.coordinates : [];
   for (const ligne of lignes) {
     let prec = null;
     for (let j = 0; j < ligne.length; j++) {
       const [lon, lat] = ligne[j];
       if (lon < VUE.ouest - marge || lon > VUE.est + marge || lat < VUE.sud - marge || lat > VUE.nord + marge) { prec = null; continue; }
-      const [x, y] = versM(ligne[j]);
+      const [mx, my] = versM(ligne[j]);
       if (prec) {
         const [px, py] = noeuds[prec.i];
-        const d = Math.hypot(x - px, y - py), n = Math.max(1, Math.ceil(d / PAS));
+        const d = Math.hypot(mx - px, my - py), k = Math.max(1, Math.ceil(d / PAS));
         let a = prec.i;
-        for (let k = 1; k <= n; k++) {
-          const b = ajouteNoeud(px + ((x - px) * k) / n, py + ((y - py) * k) / n);
-          relie(a, b, d / n); a = b;
+        for (let q = 1; q <= k; q++) {
+          const b = ajouteNoeud(px + ((mx - px) * q) / k, py + ((my - py) * q) / k);
+          relie(a, b, d / k); a = b;
         }
         prec = { i: a };
-      } else {
-        prec = { i: ajouteNoeud(x, y) };
-      }
+      } else prec = { i: ajouteNoeud(mx, my) };
     }
   }
 }
-// Raccorde les nœuds très proches (carrefours coupés par le découpage en tuiles, jonctions en T).
 for (let i = 0; i < noeuds.length; i++) {
   const [x, y] = noeuds[i];
   const cx = Math.floor(x / LIEN), cy = Math.floor(y / LIEN);
@@ -206,7 +222,6 @@ function plusProche(lonlat) {
 function dijkstra(source) {
   const dist = new Float64Array(noeuds.length).fill(Infinity);
   dist[source] = 0;
-  // Tas binaire minimal
   const tas = [[0, source]];
   const monte = (i) => { while (i > 0) { const q = (i - 1) >> 1; if (tas[q][0] <= tas[i][0]) break; [tas[q], tas[i]] = [tas[i], tas[q]]; i = q; } };
   const descend = (i) => { for (;;) { let m = i; const a = 2 * i + 1, b = a + 1; if (a < tas.length && tas[a][0] < tas[m][0]) m = a; if (b < tas.length && tas[b][0] < tas[m][0]) m = b; if (m === i) break; [tas[m], tas[i]] = [tas[i], tas[m]]; i = m; } };
@@ -225,40 +240,65 @@ function dijkstra(source) {
 const [depart, ecartDepart] = plusProche(CENTRE);
 const distances = dijkstra(depart);
 const resultats = REPERES.map((r) => {
-  const [n, ecart] = plusProche(r.lonlat);
-  const metres = distances[n] + ecart + ecartDepart;
+  const [k, ecart] = plusProche(r.lonlat);
+  const metres = distances[k] + ecart + ecartDepart;
   const [cx, cy] = versM(CENTRE), [rx, ry] = versM(r.lonlat);
-  const vol = Math.hypot(rx - cx, ry - cy);
-  return { ...r, metres: Math.round(metres), vol: Math.round(vol), minutes: Math.max(1, Math.round(metres / VITESSE)) };
+  return { num: r.num, nom: r.nom, court: r.court, lonlat: r.lonlat, metres: Math.round(metres),
+    vol: Math.round(Math.hypot(rx - cx, ry - cy)), minutes: Math.max(1, Math.round(metres / VITESSE)), cote: r.cote };
 });
 
 // ---------- SVG ----------
 const [cx, cy] = projection(CENTRE);
-const mParPx = (VUE.est - VUE.ouest) * KX / L;
-const rayonPx = RAYON_M / mParPx;
-const titre = "Exemple : plan du quartier Sous-Gare à Lausanne, avec la position approximative du bien et cinq repères numérotés.";
-const marqueurs = resultats.map((r) => {
+const rayon = RAYON_M / M_PAR_UNITE;
+const fondDeCarte = (avecPoints) => {
+  const rueMaj = T.rueMajeure || T.rue;
+  const lw = T.largeurs;
+  const traitRue = (couleur, largeur, d) => d ? `<path fill="none" stroke="${couleur}" stroke-width="${largeur}" stroke-linecap="round" stroke-linejoin="round" d="${d}"/>` : "";
+  let s = `<rect width="${L}" height="${H}" fill="${T.fond}"/>`;
+  s += `<path fill="${T.vert}" d="${cheminDe(verts, 3, 700)}"/>`;
+  s += `<path fill="${T.lac}" d="${cheminDe(lacs, 2.5)}"/>`;
+  s += traitRue(T.rail, 3, cheminDe(rails, 3));
+  s += traitRue(T.rue, lw.mineure, cheminDe(ruesMineures, 2));
+  s += traitRue(T.rue, lw.moyenne, cheminDe(ruesMoyennes, 2));
+  s += traitRue(rueMaj, lw.majeure, cheminDe(ruesMajeures, 2));
+  // Le seul élément dans la couleur principale : la zone du bien (jamais l'adresse exacte).
+  s += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${rayon.toFixed(1)}" fill="${T.accent}" fill-opacity="${T.accentFond}" stroke="${T.accent}" stroke-width="2" vector-effect="non-scaling-stroke"/>`;
+  if (avecPoints) {
+    s += resultats.map((r) => {
+      const [x, y] = projection(r.lonlat);
+      return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="7" fill="${T.point}" stroke="${T.halo}" stroke-width="3"/>`;
+    }).join("");
+  }
+  return s;
+};
+
+const pct = (v, total) => ((v / total) * 100).toFixed(2) + "%";
+function etiquette(xPct, yPct, cote, contenu, poids = "600") {
+  const ecart = 9;
+  const ancre = cote === "e" ? "start" : cote === "o" ? "end" : "middle";
+  const dx = cote === "e" ? ecart : cote === "o" ? -ecart : 0;
+  const dy = cote === "s" ? 18 : cote === "n" ? -10 : 4.5;
+  return `<text x="${xPct}" y="${yPct}" dx="${dx}" dy="${dy}" text-anchor="${ancre}" font-weight="${poids}">${contenu}</text>`;
+}
+const titre = "Exemple : plan du quartier Sous-Gare à Lausanne. Un cercle indique la zone approximative du bien ; "
+  + resultats.map((r) => `${r.nom} à ${r.minutes} minutes à pied`).join(", ") + ".";
+let page = `<svg xmlns="http://www.w3.org/2000/svg" class="carte-quartier carte-quartier-${theme}" width="${L}" height="${H}" role="img" aria-labelledby="carte-quartier-titre">`;
+page += `<title id="carte-quartier-titre">${titre}</title>`;
+page += `<svg viewBox="0 0 ${L} ${H}" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${fondDeCarte(false)}</svg>`;
+page += `<g class="cq-calque" aria-hidden="true" font-family="${POLICE}" font-size="13" paint-order="stroke" stroke="${T.halo}" stroke-width="4" stroke-linejoin="round">`;
+for (const r of resultats) {
   const [x, y] = projection(r.lonlat);
-  // Groupe intérieur « carte-repere » : la page peut l'agrandir sur petit écran (CSS transform: scale).
-  return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><g class="carte-repere"><circle r="12" fill="${COULEURS.encre}" stroke="${COULEURS.papier}" stroke-width="2"/>` +
-    `<text y="4.5" text-anchor="middle" font-family="Inter Tight, Arial, Helvetica, sans-serif" font-size="13" font-weight="600" fill="${COULEURS.papier}">${r.num}</text></g></g>`;
-}).join("");
+  const xp = pct(x, L), yp = pct(y, H);
+  page += `<circle cx="${xp}" cy="${yp}" r="4.5" fill="${T.point}" stroke="${T.halo}" stroke-width="2.5"/>`;
+  page += etiquette(xp, yp, r.cote, `<tspan fill="${T.texte}">${r.court}</tspan><tspan fill="${T.temps}" font-weight="400"> — ${r.minutes} min</tspan>`);
+}
+page += etiquette(pct(cx, L), pct(cy + rayon, H), "s", `<tspan fill="${T.texte}">Zone du bien</tspan>`);
+page += `</g></svg>`;
 
-const svg = `<svg xmlns="http://www.w3.org/2000/svg" class="carte-quartier" viewBox="0 0 ${L} ${H}" width="${L}" height="${H}" role="img" aria-labelledby="carte-quartier-titre">` +
-  `<title id="carte-quartier-titre">${titre}</title>` +
-  `<rect width="${L}" height="${H}" fill="${COULEURS.fond}"/>` +
-  `<path fill="${COULEURS.vert}" d="${cheminDe(verts, 2.5, 90)}"/>` +
-  `<path fill="${COULEURS.lac}" d="${cheminDe(lacs, 2)}"/>` +
-  `<path fill="none" stroke="${COULEURS.rue}" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" d="${cheminDe(chemins, 2)}"/>` +
-  `<path fill="none" stroke="${COULEURS.rue}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="${cheminDe(ruesMineures, 2)}"/>` +
-  `<path fill="none" stroke="${COULEURS.rue}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="${cheminDe(ruesMoyennes, 2)}"/>` +
-  `<path fill="none" stroke="${COULEURS.rue}" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" d="${cheminDe(ruesMajeures, 2)}"/>` +
-  `<path fill="none" stroke="${COULEURS.rail}" stroke-width="1.1" d="${cheminDe(rails, 2)}"/>` +
-  `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${rayonPx.toFixed(1)}" fill="${COULEURS.or}" fill-opacity=".16" stroke="${COULEURS.or}" stroke-width="2"/>` +
-  marqueurs +
-  `</svg>\n`;
+const image = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${L} ${H}" width="${L}" height="${H}">${fondDeCarte(true)}</svg>\n`;
 
-fs.writeFileSync(sortieSvg, svg);
-fs.writeFileSync(sortieJson, JSON.stringify(resultats, null, 2) + "\n");
-console.log(`SVG ${(svg.length / 1024).toFixed(1)} Ko · ${noeuds.length} nœuds`);
-for (const r of resultats) console.log(`${r.num}. ${r.nom} : ${r.metres} m par les rues (${r.vol} m à vol d'oiseau) → ${r.minutes} min`);
+fs.writeFileSync(sortiePage, page + "\n");
+fs.writeFileSync(sortieImage, image);
+fs.writeFileSync(sortieJson, JSON.stringify(resultats.map(({ cote, ...r }) => r), null, 2) + "\n");
+console.log(`${theme} · page ${(page.length / 1024).toFixed(1)} Ko · image ${(image.length / 1024).toFixed(1)} Ko · ${noeuds.length} nœuds`);
+for (const r of resultats) console.log(`  ${r.num}. ${r.nom} : ${r.metres} m par les rues (${r.vol} m à vol d'oiseau) → ${r.minutes} min`);

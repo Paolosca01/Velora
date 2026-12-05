@@ -69,7 +69,7 @@ Lors des mises à jour suivantes, ne pas écraser ni supprimer le dossier `donne
 
 **Netlify ou Vercel** : le site s’affiche, mais `contact.php` et les statistiques ne fonctionnent pas (pas de PHP) et `.htaccess` est ignoré. Il faudra un autre moyen de recevoir le formulaire et recopier les en-têtes de sécurité dans la configuration de l’hébergeur.
 
-Après chaque modification de `site.css` ou `site.js`, augmenter le numéro `?v=3` dans toutes les pages, `tools/pages.py` et `statistiques/index.php` compris (cache navigateur d’un an).
+Après chaque modification de `site.css` ou `site.js`, augmenter le numéro `?v=4` dans toutes les pages, `tools/pages.py` et `statistiques/index.php` compris (cache navigateur d’un an).
 
 ### Domaine
 
@@ -120,9 +120,44 @@ Les vidéos ne démarrent qu’une fois la page chargée (accueil) ou visibles �
 ## Régénérer les médias et les cartes
 
 - `python3 tools/media.py` : logo, favicons, images AVIF/WebP et vidéos provisoires, depuis `tools/sources/` (Pillow avec AVIF, ffmpeg).
-- `tools/cartes/romandie.mjs` : carte des cantons (données OFS/swisstopo du paquet npm `swiss-maps`). Elle est intégrée directement dans `index.html`, section 10.
-- `tools/cartes/quartier.mjs` : carte du quartier de l’exemple (données © les contributeurs d’OpenStreetMap, tuiles vectorielles OpenFreeMap au zoom 14) et temps de marche calculés sur le plan des rues, à 80 m/min (`quartier-reperes.json`). Le SVG est utilisé dans l’aperçu de l’accueil et intégré dans `exemple-de-bien/index.html`.
 - `assets/img/og-velora.jpg` : image de partage 1200×630.
+
+### Cartes
+
+Deux cartes en SVG fixe, au style « Encre » (fond noir encre, un seul élément doré) : aucun script, aucune requête vers un service de cartes à l’affichage, donc aucun cookie ni clé d’accès.
+
+| Carte | Où | Script | Données |
+| --- | --- | --- | --- |
+| Zone d’intervention (6 cantons, trame de points dorés) | `index.html`, section 10 | `tools/cartes/romandie.mjs` | © OFS, swisstopo (paquet npm `swiss-maps`, millésime 2025) |
+| Quartier du bien (cercle « zone du bien », repères avec temps de marche) | `exemple-de-bien/index.html` et vignette `assets/img/carte-quartier.svg` (accueil, section 05) | `tools/cartes/quartier.mjs` | © les contributeurs d’OpenStreetMap, tuiles vectorielles OpenFreeMap (zoom 14, sans clé) |
+
+Principes : la carte ne montre que ce qui sert à s’orienter (lac, parcs, rues en trois épaisseurs, voies ferrées en une bande) ; ni bâtiment, ni commerce, ni icône, ni nom de rue. Le seul élément doré est la zone (cantons couverts, ou cercle autour du bien). Les étiquettes sont posées par-dessus le fond en pixels réels (13 px, 12 px sur mobile) : elles restent lisibles quelle que soit la largeur de la carte. La mention « © OpenStreetMap » doit rester visible.
+
+**Adresse exacte : jamais.** Pour un vrai bien, régler `CENTRE` dans `quartier.mjs` sur un point décalé de 50 à 100 m de l’adresse, au hasard. Le cercle fait 150 m de rayon (`RAYON_M`). Les temps de marche sont calculés sur le plan des rues, à 80 m/min (`quartier-reperes.json`). Les repères et la place de leur étiquette (`cote` : `e` à droite, `o` à gauche, `n` dessus, `s` dessous) se règlent dans `REPERES` ; vérifier ensuite qu’aucune étiquette ne déborde à 375 px.
+
+Régénérer (Node 18 ou plus récent) :
+
+```bash
+mkdir -p /tmp/cartes && cd /tmp/cartes && npm init -y && npm install swiss-maps@4.7.0 d3-geo topojson-client topojson-simplify @mapbox/vector-tile@1 pbf@3
+```
+
+```bash
+python3 tools/cartes/tuiles.py /tmp/cartes/tuiles
+```
+
+```bash
+NODE_PATH=/tmp/cartes/node_modules node tools/cartes/quartier.mjs /tmp/cartes/tuiles encre /tmp/cartes/quartier-page.svg /tmp/cartes/quartier-image.svg tools/cartes/quartier-reperes.json
+```
+
+```bash
+NODE_PATH=/tmp/cartes/node_modules node tools/cartes/romandie.mjs /tmp/cartes/node_modules/swiss-maps/2025/ch-combined.json encre /tmp/cartes/romandie.svg
+```
+
+```bash
+python3 tools/cartes/inserer.py encre /tmp/cartes
+```
+
+`inserer.py` remplace les deux cartes, la vignette et la liste des repères dans les pages, sans toucher au reste. Le thème `clair` (aplats papier, rues blanches) est aussi disponible dans les scripts : régénérer les trois fichiers et relancer `inserer.py` avec `clair`.
 
 ## Respect de la vie privée
 
