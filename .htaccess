@@ -33,7 +33,7 @@ ErrorDocument 404 /404.html
   RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
 
   # Les fichiers de travail et les données ne sont pas publics.
-  RewriteRule ^(tools|donnees|\.git)(/|$) - [F,L]
+  RewriteRule ^(tools|donnees|\.git|\.claude)(/|$) - [F,L]
 </IfModule>
 
 <FilesMatch "\.(md|py|mjs|sh|txt|json|lock)$">

@@ -23,6 +23,7 @@ Direction artistique A « Galerie ». Textes : document « Velora — Textes du 
 | `assets/img/`, `assets/video/` | Images (AVIF + WebP) et vidéos (MP4 H.264) |
 | `.htaccess` | HTTPS obligatoire, adresse sans `www`, redirections, en-têtes de sécurité (CSP, HSTS), cache, fichiers protégés (Apache / Infomaniak) |
 | `tools/` | Scripts de génération et fichiers sources. **Ne pas mettre en ligne.** |
+| `.claude/skills/apple-design/` | Skill de design « apple-design » (Emil Kowalski, licence MIT) utilisé par Claude Code pour ce site. **Ne pas mettre en ligne.** |
 
 ## Voir le site en local
 
@@ -64,7 +65,7 @@ python3 tools/verifier-liens.py
 
 ## Mise en ligne
 
-**Infomaniak (recommandé, PHP disponible)** : envoyer à la racine du site tout le contenu du dépôt **sauf** `tools/`, `README.md`, `.git/` et `.gitignore`. Le fichier `.htaccess` doit être envoyé (fichier caché). Activer le certificat SSL (Let’s Encrypt, gratuit) dans la console Infomaniak **avant** d’envoyer `.htaccess` : il impose le HTTPS.
+**Infomaniak (recommandé, PHP disponible)** : envoyer à la racine du site tout le contenu du dépôt **sauf** `tools/`, `.claude/`, `README.md`, `.git/` et `.gitignore`. Le fichier `.htaccess` doit être envoyé (fichier caché). Activer le certificat SSL (Let’s Encrypt, gratuit) dans la console Infomaniak **avant** d’envoyer `.htaccess` : il impose le HTTPS.
 Lors des mises à jour suivantes, ne pas écraser ni supprimer le dossier `donnees/` sur le serveur (statistiques et limite d’envois).
 
 **Netlify ou Vercel** : le site s’affiche, mais `contact.php` et les statistiques ne fonctionnent pas (pas de PHP) et `.htaccess` est ignoré. Il faudra un autre moyen de recevoir le formulaire et recopier les en-têtes de sécurité dans la configuration de l’hébergeur.
