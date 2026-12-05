@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# Quand le domaine est connu, ajouter le plan du site :
+# Sitemap: https://VOTRE-DOMAINE.ch/sitemap.xml
