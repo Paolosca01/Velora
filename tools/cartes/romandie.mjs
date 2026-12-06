@@ -29,7 +29,8 @@ const bordsR = topojson.mesh(topo, topo.objects.cantons, (a, b) => a !== b && is
 const bordsAutres = topojson.mesh(topo, topo.objects.cantons, (a, b) => a !== b && !isR(a) && !isR(b));
 const lacs = topojson.feature(topo, topo.objects.lakes).features.filter((l) => d3.geoArea(l) > 4e-7);
 
-const lbl = { GE: [0, 30], VD: [-6, -12], VS: [10, 6], FR: [0, 4], NE: [-4, 2], JU: [0, 0] };
+// Genève est trop petit pour porter son nom : étiquette posée dessous, sur le sable, donc en mocha (classe c-etiquette-dehors).
+const lbl = { GE: [0, 45], VD: [-6, -12], VS: [10, 6], FR: [0, 4], NE: [-4, 2], JU: [0, 0] };
 let out = `<svg class="carte-romandie" viewBox="0 0 ${W} ${H}" role="img" aria-labelledby="carte-romandie-titre">`;
 out += `<title id="carte-romandie-titre">Carte de la Suisse. Les cantons de Genève, Vaud, Valais, Fribourg, Neuchâtel et du Jura sont mis en valeur.</title>`;
 out += `<path class="c-autres" d="${path(autres)}"/>`;
@@ -42,7 +43,8 @@ for (const g of geoms.filter(isR)) {
   const code = ROMANDIE[g.id];
   const [x, y] = proj(d3.geoCentroid(topojson.feature(topo, g)));
   const [dx, dy] = lbl[code];
-  out += `<text x="${(x + dx).toFixed(0)}" y="${(y + dy).toFixed(0)}">${code}</text>`;
+  const classe = code === "GE" ? ' class="c-etiquette-dehors"' : "";
+  out += `<text${classe} x="${(x + dx).toFixed(0)}" y="${(y + dy).toFixed(0)}">${code}</text>`;
 }
 out += `</g></svg>`;
 fs.writeFileSync(output, out + "\n");

@@ -523,6 +523,8 @@ a:hover { color: var(--mocha); text-decoration-thickness: 2px; }
 .c-bord-romandie { fill: none; stroke: var(--sand); stroke-width: .8; }
 .c-etiquettes text { font-family: var(--font-text); font-size: 13px; font-weight: 700; letter-spacing: .08em; fill: var(--sand); text-anchor: middle; }
 @media (max-width: 599px) { .c-etiquettes text { font-size: 24px; } }
+/* Genève : étiquette posée sous le canton, sur le sable → mocha */
+.c-etiquettes .c-etiquette-dehors { fill: var(--mocha); }
 .zone-carte figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-1) var(--space-3); margin-top: var(--space-2); }
 .credit { font-size: var(--fs-label-small); font-weight: 700; letter-spacing: var(--ls-label); text-transform: uppercase; }
 .zone-cantons { margin-top: var(--bloc); border-top: var(--rule) solid var(--mocha); align-self: start; }
