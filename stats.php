@@ -4,7 +4,8 @@
  *
  * Reçoit depuis assets/js/site.js : la page (p), le nom du site d'origine (r), une nouvelle visite (n),
  * un événement (e : demande, clic-commander, 404) et le type d'écran (l : m, t, d).
- * N'enregistre que des totaux par jour, dans donnees/statistiques/AAAA-MM.json.
+ * N'enregistre que des totaux par jour, dans donnees/statistiques/AAAA-MM.json, gardés STATS_MOIS_CONSERVES mois
+ * (durée annoncée dans la politique de confidentialité).
  * Aucune adresse IP, aucun identifiant, aucun cookie. Lecture : statistiques/ (protégé par mot de passe).
  */
 date_default_timezone_set('Europe/Zurich');
@@ -15,6 +16,7 @@ const STATS_DOSSIER = __DIR__ . '/donnees/statistiques';
 const STATS_EVENEMENTS = ['demande', 'clic-commander', '404'];
 const STATS_ECRANS = ['m', 't', 'd'];
 const STATS_MAX_CLES = 300; // par jour et par rubrique, contre le remplissage abusif
+const STATS_MOIS_CONSERVES = 24;
 
 function fin(int $code = 204): void
 {
@@ -70,6 +72,16 @@ if (!is_file($protection)) {
 
 $fichier = STATS_DOSSIER . '/' . date('Y-m') . '.json';
 $jour = date('Y-m-d');
+// Premier enregistrement du mois : suppression des mois plus anciens que la durée de conservation.
+if (!is_file($fichier)) {
+    $limite = date('Y-m', strtotime('first day of -' . STATS_MOIS_CONSERVES . ' months'));
+    foreach (glob(STATS_DOSSIER . '/*.json') ?: [] as $ancien) {
+        $mois = basename($ancien, '.json');
+        if (preg_match('/^\d{4}-\d{2}$/', $mois) && strcmp($mois, $limite) < 0) {
+            @unlink($ancien);
+        }
+    }
+}
 $f = fopen($fichier, 'c+');
 if (!$f) {
     fin(500);

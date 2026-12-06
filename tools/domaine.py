@@ -25,6 +25,7 @@ PAGES = [
     ("mentions-legales/index.html", "/mentions-legales/", True),
     ("exemple-de-bien/index.html", "/exemple-de-bien/", False),  # exemple fictif : non indexé
     ("merci/index.html", "/merci/", False),
+    ("design-system/index.html", "/design-system/", False),  # page interne : non indexée
 ]
 PRIORITES = {"/": "1.0"}
 

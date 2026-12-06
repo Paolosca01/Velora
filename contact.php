@@ -3,13 +3,14 @@
  * Velora — réception du formulaire « Commander la vidéo de votre bien ».
  * Envoie la demande par e-mail, sans service tiers. Prévu pour un hébergement PHP (ex. Infomaniak).
  *
- * À CONFIGURER avant la mise en ligne :
+ * À CONFIGURER avant la mise en ligne (aucun mot de passe ici : seulement deux adresses e-mail) :
  *   VELORA_DESTINATAIRE : l'adresse qui reçoit les demandes.
- *   VELORA_EXPEDITEUR   : une adresse du domaine du site (ex. site@votre-domaine.ch), sinon les e-mails
- *                         risquent d'être classés comme indésirables.
+ *   VELORA_EXPEDITEUR   : une adresse du domaine du site (ex. site@velora-studio.ch), créée chez l'hébergeur,
+ *                         sinon les e-mails risquent d'être classés comme indésirables.
+ * Tant qu'une valeur contient « À COMPLÉTER », le formulaire répond par un message d'erreur.
  */
-const VELORA_DESTINATAIRE = '';
-const VELORA_EXPEDITEUR = '';
+const VELORA_DESTINATAIRE = '[E-MAIL DE RÉCEPTION À COMPLÉTER]';
+const VELORA_EXPEDITEUR = '[ADRESSE D’ENVOI DU DOMAINE À COMPLÉTER]';
 
 // Anti-spam : au plus ENVOIS_PAR_HEURE demandes par connexion, et ENVOIS_MAX_HEURE au total.
 const ENVOIS_PAR_HEURE = 5;
@@ -18,8 +19,8 @@ const LIENS_MAX = 6; // un message avec plus de liens est traité comme indésir
 const DOSSIER_DONNEES = __DIR__ . '/donnees';
 
 const FORMULES = [
-    'essentiel' => 'Essentiel, CHF 50.–',
-    'complet'   => 'Complet, CHF 200.–',
+    'essentiel' => 'Essentiel, dès CHF 50.–',
+    'complet'   => 'Complet, dès CHF 200.–',
     'plusieurs' => 'Plusieurs biens par mois',
     'indecis'   => 'Je ne sais pas encore',
 ];
@@ -76,7 +77,7 @@ $message   = champ('message', 4000);
 if ($nom === '' || !filter_var($email, FILTER_VALIDATE_EMAIL) || mb_strlen($nom) < 2) {
     repondre(false, 422, $veutJson);
 }
-if (VELORA_DESTINATAIRE === '' || VELORA_EXPEDITEUR === '') {
+if (!filter_var(VELORA_DESTINATAIRE, FILTER_VALIDATE_EMAIL) || !filter_var(VELORA_EXPEDITEUR, FILTER_VALIDATE_EMAIL)) {
     error_log('Velora contact.php : destinataire ou expéditeur non configuré.');
     repondre(false, 500, $veutJson);
 }

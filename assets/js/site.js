@@ -14,19 +14,78 @@
       pauseLong: "Mettre la vidéo en pause",
       lireLong: "Lire la vidéo",
       envoi: "Envoi en cours…",
-      ok: ["Merci, votre demande est bien arrivée. Nous vous répondons sous ", "[DÉLAI DE RÉPONSE À VALIDER]", "."],
-      erreur: ["L’envoi n’a pas fonctionné. Réessayez, ou écrivez-nous à ", "[E-MAIL]", "."],
-      limite: ["Plusieurs demandes sont déjà parties depuis cette connexion. Réessayez dans une heure, ou écrivez-nous à ", "[E-MAIL]", "."],
+      ok: "Merci, votre demande est bien arrivée. Nous vous répondons en moins de 24 h.",
+      erreur: ["L’envoi n’a pas fonctionné. Réessayez, ou écrivez-nous à ", "[E-MAIL À COMPLÉTER]", "."],
+      limite: ["Plusieurs demandes sont déjà parties depuis cette connexion. Réessayez dans une heure, ou écrivez-nous à ", "[E-MAIL À COMPLÉTER]", "."],
       demoContact: "Exemple : sur un vrai mini-site, ce bouton joint directement le courtier.",
       fermerImage: "Fermer",
       precedente: "Image précédente",
       suivante: "Image suivante",
       statsExclure: "Ne plus compter mes visites sur cet appareil",
-      statsInclure: "Compter à nouveau mes visites sur cet appareil"
+      statsInclure: "Compter à nouveau mes visites sur cet appareil",
+      calcPlus10: "Plus de 10",
+      calcPlus4: "Plus de 4",
+      calcBase: "{formule} : jusqu’à {pieces} pièces, {niveaux} {niveauxMot}, {photos} photos",
+      calcPiece: "{n} pièce en plus",
+      calcPieces: "{n} pièces en plus",
+      calcNiveau: "{n} niveau en plus",
+      calcNiveaux: "{n} niveaux en plus",
+      calcExpress: "Express, en moins de 24 h",
+      calcDevis: "Sur devis",
+      calcDevisDetail: "Au-delà de 10 pièces ou de 4 niveaux habitables, nous vous faisons un devis.",
+      calcCommander: "Commander une vidéo",
+      calcDemanderDevis: "Demander un devis",
+      calcMessage: "Estimation du calculateur : {formule}, {pieces} pièces, {niveaux} {niveauxMot}{express} → {prix}.",
+      niveau: "niveau",
+      niveaux: "niveaux",
+      formules: { essentiel: "Essentiel", complet: "Complet" }
     },
     de: {}
   };
   var langue = (document.documentElement.lang || "fr").slice(0, 2);
+
+  /* Tarifs (calculateur de la section 07). Modifier ici ET dans le tableau de index.html. */
+  var TARIFS = {
+    CHF: { essentiel: 50, complet: 200, piece: 10, niveau: 20, express: 20 },
+    // Prix en euros, fixes (aucune conversion automatique) : [MONTANTS EN EUROS À COMPLÉTER].
+    // Remplacer null par { essentiel: …, complet: …, piece: …, niveau: …, express: … } :
+    // le choix CHF / EUR apparaît alors dans le calculateur.
+    EUR: null,
+    inclus: {
+      essentiel: { pieces: 3, niveaux: 1, photos: 15 },
+      complet: { pieces: 5, niveaux: 2, photos: 30 }
+    },
+    maxPieces: 10,
+    maxNiveaux: 4,
+    // Mention affichée sous les prix, par exemple "TVA incluse". Vide : aucune mention. Assujettissement [À CONFIRMER].
+    mentionTVA: ""
+  };
+
+  /* Formats : CHF 1'250.– et 1 250 € (espace fine insécable). */
+  function groupes(n, separateur) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, separateur); }
+  function formaterPrix(montant, devise) {
+    var m = Math.round(montant);
+    if (devise === "EUR") return groupes(m, "\u202F") + "\u00A0€";
+    return "CHF\u00A0" + groupes(m, "'") + ".–";
+  }
+  function calculerPrix(formule, pieces, niveaux, express, devise) {
+    if (pieces === "plus" || niveaux === "plus" || pieces > TARIFS.maxPieces || niveaux > TARIFS.maxNiveaux) return { devis: true };
+    var prix = TARIFS[devise] || TARIFS.CHF;
+    var inc = TARIFS.inclus[formule];
+    var piecesEnPlus = Math.max(0, pieces - inc.pieces);
+    var niveauxEnPlus = Math.max(0, niveaux - inc.niveaux);
+    var r = {
+      devis: false,
+      base: prix[formule],
+      piecesEnPlus: piecesEnPlus,
+      niveauxEnPlus: niveauxEnPlus,
+      prixPieces: piecesEnPlus * prix.piece,
+      prixNiveaux: niveauxEnPlus * prix.niveau,
+      prixExpress: express ? prix.express : 0
+    };
+    r.total = r.base + r.prixPieces + r.prixNiveaux + r.prixExpress;
+    return r;
+  }
   function t(cle) {
     var l = TEXTES[langue] || {};
     return l[cle] !== undefined ? l[cle] : TEXTES.fr[cle];
@@ -219,6 +278,96 @@
     appliquerMode();
   });
 
+  /* ---------- Calculateur de prix (section Tarifs) ----------
+     prix = prix de base + max(0, pièces − pièces comprises) × prix par pièce
+            + max(0, niveaux − niveaux compris) × prix par niveau + supplément Express.
+     Au-delà de 10 pièces ou de 4 niveaux : « Sur devis ». Aucun cookie, rien n'est envoyé. */
+  var calc = document.querySelector("[data-calc]");
+  if (calc) {
+    var selPieces = calc.querySelector("[data-calc-pieces]");
+    var selNiveaux = calc.querySelector("[data-calc-niveaux]");
+    var caseExpress = calc.querySelector("[data-calc-express]");
+    var sortiePrix = calc.querySelector("[data-calc-prix]");
+    var listeDetail = calc.querySelector("[data-calc-detail]");
+    var lienCommander = calc.querySelector("[data-calc-commander]");
+    var blocDevise = calc.querySelector("[data-calc-devise]");
+    var dernierMessage = "";
+
+    var option = function (sel, valeur, texte, choisie) {
+      var o = document.createElement("option");
+      o.value = valeur; o.textContent = texte; o.selected = choisie;
+      sel.appendChild(o);
+    };
+    for (var p = 1; p <= TARIFS.maxPieces; p += 0.5) option(selPieces, String(p), String(p), p === 3);
+    option(selPieces, "plus", t("calcPlus10"), false);
+    for (var n = 1; n <= TARIFS.maxNiveaux; n += 1) option(selNiveaux, String(n), String(n), n === 1);
+    option(selNiveaux, "plus", t("calcPlus4"), false);
+    // Le choix de devise n'apparaît que lorsque les prix en euros sont renseignés.
+    if (TARIFS.EUR && blocDevise) blocDevise.hidden = false;
+
+    var remplacer = function (modele, valeurs) {
+      return modele.replace(/\{(\w+)\}/g, function (m, cle) { return valeurs[cle] !== undefined ? valeurs[cle] : m; });
+    };
+    var etat = function () {
+      var f = calc.querySelector('input[name="calc-formule"]:checked');
+      var d = calc.querySelector('input[name="calc-devise"]:checked');
+      var devise = d && TARIFS[d.value] ? d.value : "CHF";
+      return {
+        formule: f ? f.value : "essentiel",
+        pieces: selPieces.value === "plus" ? "plus" : parseFloat(selPieces.value),
+        niveaux: selNiveaux.value === "plus" ? "plus" : parseInt(selNiveaux.value, 10),
+        express: caseExpress.checked,
+        devise: devise
+      };
+    };
+    var ligne = function (texte, montant) {
+      var li = document.createElement("li");
+      var a = document.createElement("span"); a.textContent = texte;
+      li.appendChild(a);
+      if (montant) { var b = document.createElement("span"); b.textContent = montant; li.appendChild(b); }
+      listeDetail.appendChild(li);
+    };
+    var majCalc = function () {
+      var e = etat();
+      var r = calculerPrix(e.formule, e.pieces, e.niveaux, e.express, e.devise);
+      var texte = r.devis ? t("calcDevis") : formaterPrix(r.total, e.devise);
+      if (sortiePrix.textContent !== texte) sortiePrix.textContent = texte;
+      listeDetail.textContent = "";
+      var nomFormule = t("formules")[e.formule];
+      if (r.devis) {
+        ligne(t("calcDevisDetail"));
+      } else {
+        var inc = TARIFS.inclus[e.formule];
+        ligne(remplacer(t("calcBase"), { formule: nomFormule, pieces: inc.pieces, niveaux: inc.niveaux, niveauxMot: inc.niveaux > 1 ? t("niveaux") : t("niveau"), photos: inc.photos }), formaterPrix(r.base, e.devise));
+        if (r.piecesEnPlus > 0) ligne(remplacer(t(r.piecesEnPlus >= 2 ? "calcPieces" : "calcPiece"), { n: String(r.piecesEnPlus) }), "+ " + formaterPrix(r.prixPieces, e.devise));
+        if (r.niveauxEnPlus > 0) ligne(remplacer(t(r.niveauxEnPlus >= 2 ? "calcNiveaux" : "calcNiveau"), { n: String(r.niveauxEnPlus) }), "+ " + formaterPrix(r.prixNiveaux, e.devise));
+        if (e.express) ligne(t("calcExpress"), "+ " + formaterPrix(r.prixExpress, e.devise));
+      }
+      lienCommander.textContent = r.devis ? t("calcDemanderDevis") : t("calcCommander");
+      lienCommander.dataset.formuleChoix = e.formule;
+      lienCommander.dataset.message = remplacer(t("calcMessage"), {
+        formule: nomFormule,
+        pieces: e.pieces === "plus" ? t("calcPlus10").toLowerCase() : String(e.pieces),
+        niveaux: e.niveaux === "plus" ? t("calcPlus4").toLowerCase() : String(e.niveaux),
+        niveauxMot: e.niveaux === 1 ? t("niveau") : t("niveaux"),
+        express: e.express ? ", Express" : "",
+        prix: texte
+      });
+    };
+    calc.addEventListener("change", majCalc);
+    calc.addEventListener("submit", function (e) { e.preventDefault(); });
+    // « Commander » : reprend l'estimation dans le message du formulaire (s'il est vide ou déjà prérempli).
+    lienCommander.addEventListener("click", function () {
+      var message = document.getElementById("f-message");
+      if (message && (message.value === "" || message.value === dernierMessage)) {
+        message.value = lienCommander.dataset.message;
+        dernierMessage = message.value;
+      }
+    });
+    majCalc();
+    calc.hidden = false;
+  }
+
   /* ---------- Choix de formule depuis la fiche tarifs ---------- */
   document.querySelectorAll("[data-formule-choix]").forEach(function (lien) {
     lien.addEventListener("click", function () {
@@ -353,6 +502,9 @@
     });
     dialogue.addEventListener("click", function (e) { if (e.target === dialogue) dialogue.close(); });
   }
+
+  /* ---------- Mention TVA sous les prix (vide tant que l'assujettissement n'est pas confirmé) ---------- */
+  document.querySelectorAll("[data-mention-tva]").forEach(function (el) { el.textContent = TARIFS.mentionTVA; });
 
   /* ---------- Statistiques : page vue, page introuvable, clics sur « Commander » ---------- */
   mesurer(document.body.hasAttribute("data-page-introuvable") ? "404" : "");

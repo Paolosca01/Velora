@@ -1,0 +1,81 @@
+/* Velora — jetons du design system (voir /design-system/).
+   3 couleurs, 3 polices, angles droits, espacements sur une échelle de 8.
+   Aucune autre couleur ne doit apparaître dans les feuilles de style : uniquement ces variables. */
+
+/* ---------- Polices (licence SIL OFL 1.1, fichiers et licences dans assets/fonts/) ---------- */
+@font-face {
+  font-family: "Anton";
+  src: url("../fonts/anton-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Archivo";
+  src: url("../fonts/archivo-latin-wght-normal.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Herr Von Muellerhoff";
+  src: url("../fonts/herr-von-muellerhoff-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* ---------- Couleurs : 60 / 30 / 10 ---------- */
+  --sand: #F0E5DB;        /* fond, ~60 % */
+  --mocha: #474329;       /* texte, titres, sections foncées, filets, ~30 % */
+  --terracotta: #A44A2A;  /* accent, 10 % maximum : bouton principal, liens, un mot mis en valeur */
+  /* Contrastes : mocha / sable 8.0:1 · terre cuite / sable 4.7:1 · sable / terre cuite 4.7:1.
+     Terre cuite sur mocha : 1.7:1, INTERDIT (ni texte, ni bouton). */
+
+  /* ---------- Polices ---------- */
+  --font-display: "Anton", Impact, "Arial Narrow", sans-serif;          /* titres, en capitales */
+  --font-script: "Herr Von Muellerhoff", "Brush Script MT", cursive;    /* décor, une fois par écran au plus */
+  --font-text: "Archivo", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+
+  /* ---------- Tailles de texte ---------- */
+  --fs-hero: clamp(56px, 18vw, 200px);     /* titre géant (H1 de l'accueil) */
+  --fs-h1: clamp(48px, 11vw, 136px);       /* titre des pages simples */
+  --fs-h2: clamp(40px, 8vw, 104px);        /* titres de section */
+  --fs-h3: clamp(24px, 3vw, 32px);         /* sous-titres (Anton) */
+  --fs-lead: clamp(18px, 1.6vw, 22px);     /* chapeau */
+  --fs-body: 16px;                         /* texte courant, jamais moins */
+  --fs-label: 13px;                        /* étiquettes en capitales */
+  --fs-label-small: 12px;
+  --lh-display: .88;
+  --lh-body: 1.5;
+  --ls-display: -.005em;                   /* lettres serrées */
+  --ls-label: .08em;
+
+  /* ---------- Espacements (échelle de 8) ---------- */
+  --space-1: 8px;
+  --space-2: 16px;
+  --space-3: 24px;
+  --space-4: 40px;
+  --space-5: 64px;
+  --space-6: 104px;
+
+  /* ---------- Formes ---------- */
+  --radius: 0;
+  --rule: 1px;            /* filets en mocha */
+  --focus-width: 2px;
+  --focus-offset: 2px;
+
+  /* ---------- Mise en page ---------- */
+  --marge: clamp(16px, 5vw, 64px);
+  --gouttiere: clamp(16px, 2vw, 24px);
+  --max: 1440px;
+  --entete: 64px;
+  --t-court: 160ms;
+  --t: 280ms;
+  --courbe: cubic-bezier(.2, .7, .2, 1);
+}
+/* Sur grand écran, le titre géant suit 14vw (plafonné à 200 px) pour laisser la place au sujet détouré. */
+@media (min-width: 900px) {
+  :root { --fs-hero: clamp(56px, 14vw, 200px); }
+}

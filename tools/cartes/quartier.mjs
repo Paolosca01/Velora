@@ -38,10 +38,8 @@ const REPERES = [
   { num: 4, nom: "Commerces, boulevard de Grancy", lonlat: [6.62899, 46.51537] },
   { num: 5, nom: "Ouchy, bord du lac", lonlat: [6.62700, 46.50600] },
 ];
-const COULEURS = {
-  fond: "#F1EDE4", lac: "#DDE6E8", vert: "#E3E2D0", rue: "#FFFFFF", rail: "#B8B2A7",
-  or: "#926216", encre: "#141210", papier: "#F4F1EA",
-};
+// Les trois couleurs du site (assets/css/tokens.css), et aucune autre : parcs et lac en motifs au trait.
+const COULEURS = { sable: "#F0E5DB", mocha: "#474329", terreCuite: "#A44A2A" };
 
 // d3-geo travaille sur la sphère : l'anneau extérieur d'un polygone doit tourner dans le sens horaire,
 // sinon le polygone couvre « tout le reste du globe ». On remet chaque polygone dans le bon sens.
@@ -240,21 +238,26 @@ const titre = "Exemple : plan du quartier Sous-Gare à Lausanne, avec la positio
 const marqueurs = resultats.map((r) => {
   const [x, y] = projection(r.lonlat);
   // Groupe intérieur « carte-repere » : la page peut l'agrandir sur petit écran (CSS transform: scale).
-  return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><g class="carte-repere"><circle r="12" fill="${COULEURS.encre}" stroke="${COULEURS.papier}" stroke-width="2"/>` +
-    `<text y="4.5" text-anchor="middle" font-family="Inter Tight, Arial, Helvetica, sans-serif" font-size="13" font-weight="600" fill="${COULEURS.papier}">${r.num}</text></g></g>`;
+  return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><g class="carte-repere"><circle r="12" fill="${COULEURS.mocha}" stroke="${COULEURS.sable}" stroke-width="2"/>` +
+    `<text y="4.5" text-anchor="middle" font-family="Archivo, Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="${COULEURS.sable}">${r.num}</text></g></g>`;
 }).join("");
 
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" class="carte-quartier" viewBox="0 0 ${L} ${H}" width="${L}" height="${H}" role="img" aria-labelledby="carte-quartier-titre">` +
   `<title id="carte-quartier-titre">${titre}</title>` +
-  `<rect width="${L}" height="${H}" fill="${COULEURS.fond}"/>` +
-  `<path fill="${COULEURS.vert}" d="${cheminDe(verts, 2.5, 90)}"/>` +
-  `<path fill="${COULEURS.lac}" d="${cheminDe(lacs, 2)}"/>` +
-  `<path fill="none" stroke="${COULEURS.rue}" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" d="${cheminDe(chemins, 2)}"/>` +
-  `<path fill="none" stroke="${COULEURS.rue}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="${cheminDe(ruesMineures, 2)}"/>` +
-  `<path fill="none" stroke="${COULEURS.rue}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="${cheminDe(ruesMoyennes, 2)}"/>` +
-  `<path fill="none" stroke="${COULEURS.rue}" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" d="${cheminDe(ruesMajeures, 2)}"/>` +
-  `<path fill="none" stroke="${COULEURS.rail}" stroke-width="1.1" d="${cheminDe(rails, 2)}"/>` +
-  `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${rayonPx.toFixed(1)}" fill="${COULEURS.or}" fill-opacity=".16" stroke="${COULEURS.or}" stroke-width="2"/>` +
+  `<defs>` +
+  `<pattern id="q-parc" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r=".9" fill="${COULEURS.mocha}"/></pattern>` +
+  `<pattern id="q-lac" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 3H6" stroke="${COULEURS.mocha}" stroke-width=".8"/></pattern>` +
+  `<pattern id="q-zone" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><path d="M0 3.5H7" stroke="${COULEURS.terreCuite}" stroke-width="1"/></pattern>` +
+  `</defs>` +
+  `<rect width="${L}" height="${H}" fill="${COULEURS.sable}"/>` +
+  `<path fill="url(#q-parc)" d="${cheminDe(verts, 2.5, 90)}"/>` +
+  `<path fill="url(#q-lac)" d="${cheminDe(lacs, 2)}"/>` +
+  `<path fill="none" stroke="${COULEURS.mocha}" stroke-width=".7" stroke-dasharray="2 2" stroke-linecap="round" stroke-linejoin="round" d="${cheminDe(chemins, 2)}"/>` +
+  `<path fill="none" stroke="${COULEURS.mocha}" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" d="${cheminDe(ruesMineures, 2)}"/>` +
+  `<path fill="none" stroke="${COULEURS.mocha}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="${cheminDe(ruesMoyennes, 2)}"/>` +
+  `<path fill="none" stroke="${COULEURS.mocha}" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" d="${cheminDe(ruesMajeures, 2)}"/>` +
+  `<path fill="none" stroke="${COULEURS.mocha}" stroke-width="1.2" stroke-dasharray="6 3" d="${cheminDe(rails, 2)}"/>` +
+  `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${rayonPx.toFixed(1)}" fill="url(#q-zone)" stroke="${COULEURS.terreCuite}" stroke-width="2.5"/>` +
   marqueurs +
   `</svg>\n`;
 

@@ -4,8 +4,9 @@ Usage (depuis la racine du dépôt) :
     python3 tools/pages.py
     python3 tools/domaine.py https://velora-studio.ch   # à relancer ensuite (liens canoniques)
 
-Pages produites : mentions-legales/, confidentialite/, conditions-generales/, merci/, 404.html.
-Les valeurs entre crochets sont à valider : elles s'affichent surlignées sur le site.
+Pages produites : mentions-legales/, confidentialite/, conditions-generales/, merci/, 404.html
+et design-system/ (non indexée, contenu dans tools/design_system.py).
+Les valeurs entre crochets [À COMPLÉTER] ou [À CONFIRMER] s'affichent surlignées sur le site.
 Modifier les textes ici plutôt que dans les fichiers HTML produits, qui seraient écrasés.
 """
 from pathlib import Path
@@ -14,11 +15,11 @@ RACINE = Path(__file__).resolve().parent.parent
 
 
 def av(t):
-    """Valeur à valider, surlignée sur le site."""
+    """Valeur à compléter ou à confirmer, surlignée sur le site."""
     return f'<span class="a-valider">{t}</span>'
 
 
-def page(chemin, base, titre, description, contenu, robots=None, corps_attr=""):
+def page(chemin, base, titre, description, contenu, robots=None, corps_attr="", main_classe="page-simple"):
     r = f'\n<meta name="robots" content="{robots}">' if robots else ""
     html = f'''<!doctype html>
 <html lang="fr-CH">
@@ -27,14 +28,16 @@ def page(chemin, base, titre, description, contenu, robots=None, corps_attr=""):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{titre}</title>
 <meta name="description" content="{description}">{r}
-<meta name="theme-color" content="#F4F1EA">
+<meta name="theme-color" content="#F0E5DB">
 <link rel="icon" href="{base}favicon.ico" sizes="32x32">
-<link rel="icon" href="{base}assets/img/favicon-32.png" type="image/png">
+<link rel="icon" href="{base}favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="{base}apple-touch-icon.png">
 <link rel="manifest" href="{base}site.webmanifest">
-<link rel="preload" href="{base}assets/fonts/inter-tight-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="{base}assets/css/site.css?v=3">
-<script src="{base}assets/js/site.js?v=3" defer></script>
+<link rel="preload" href="{base}assets/fonts/anton-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{base}assets/fonts/archivo-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{base}assets/css/tokens.css?v=4">
+<link rel="stylesheet" href="{base}assets/css/site.css?v=4">
+<script src="{base}assets/js/site.js?v=4" defer></script>
 </head>
 <body{corps_attr}>
 <a class="lien-evitement" href="#contenu">Aller au contenu</a>
@@ -42,8 +45,7 @@ def page(chemin, base, titre, description, contenu, robots=None, corps_attr=""):
 <header class="entete" data-entete>
   <div class="wrap entete-interieur">
     <a class="marque" href="{base}" aria-label="Velora, retour à l’accueil">
-      <span class="marque-plaque"><img src="{base}assets/img/logo-symbole-96.webp" srcset="{base}assets/img/logo-symbole-96.webp 1x, {base}assets/img/logo-symbole-192.webp 2x" width="44" height="44" alt=""></span>
-      <span class="marque-nom" aria-hidden="true">VELORA</span>
+      <img src="{base}assets/img/logo/velora-horizontal-petit.svg" width="91" height="36" alt="">
     </a>
     <nav class="nav" id="nav" aria-label="Navigation principale">
       <ul>
@@ -59,7 +61,7 @@ def page(chemin, base, titre, description, contenu, robots=None, corps_attr=""):
   </div>
 </header>
 
-<main id="contenu" class="page-simple">
+<main id="contenu" class="{main_classe}">
   <div class="wrap grille">
     <div class="contenu">
 {contenu}
@@ -70,18 +72,17 @@ def page(chemin, base, titre, description, contenu, robots=None, corps_attr=""):
 <footer class="pied">
   <div class="wrap pied-grille">
     <div class="pied-marque">
-      <img src="{base}assets/img/logo-symbole-96.webp" srcset="{base}assets/img/logo-symbole-96.webp 1x, {base}assets/img/logo-symbole-192.webp 2x, {base}assets/img/logo-symbole-288.webp 3x" width="96" height="96" alt="Velora" loading="lazy">
-      <span class="marque-nom">VELORA</span>
+      <img src="{base}assets/img/logo/velora-vertical-sable.svg" width="128" height="169" alt="Velora" loading="lazy">
     </div>
     <div class="pied-infos">
-      <p>Vidéo de visite et rendus 3D, à partir des photos de votre bien.</p>
-      <p>{av("[VILLE]")} · Suisse romande</p>
-      <p>{av("[E-MAIL]")} · {av("[TÉLÉPHONE]")}</p>
-      <p>{av("[N° IDE, si existant]")}</p>
+      <p>Vidéo de visite et plans 3D, à partir des photos de votre bien.</p>
+      <p>Lausanne · Suisse romande</p>
+      <p>{av("[E-MAIL À COMPLÉTER]")} · {av("[TÉLÉPHONE À COMPLÉTER]")}</p>
+      <p>{av("[N° IDE À COMPLÉTER]")}</p>
       <p class="pied-liens"><a href="{base}mentions-legales/">Mentions légales</a> · <a href="{base}confidentialite/">Politique de confidentialité</a> · <a href="{base}conditions-generales/">Conditions générales</a></p>
     </div>
-    <p class="pied-signature">Seule la <em>caméra</em> bouge.</p>
-    <p class="pied-copyright">© 2026 Velora</p>
+    <p class="pied-signature">Seule la caméra bouge.</p>
+    <p class="pied-copyright">© 2026 Velora · Lausanne</p>
   </div>
 </footer>
 
@@ -109,66 +110,93 @@ def sections(items):
 
 # ---------------------------------------------------------------- Mentions légales
 mentions = '      <h1>Mentions légales</h1>\n' + sections([
-    ("Éditeur", f'Velora, {av("[FORME JURIDIQUE À VALIDER : raison individuelle ou Sàrl]")}, {av("[PRÉNOM NOM]")}, {av("[ADRESSE]")}, {av("[NPA VILLE]")}, Suisse.'),
-    ("Contact", f'{av("[E-MAIL]")} · {av("[TÉLÉPHONE]")}'),
-    ("IDE et TVA", f'{av("[N° IDE]")} · {av("[STATUT TVA À VALIDER]")}'),
-    ("Visuels", "Les visuels marqués « Exemple » sont des réalisations de démonstration, pas des projets clients."),
+    ("Éditeur", f'Velora, {av("[FORME JURIDIQUE À COMPLÉTER : raison individuelle ou Sàrl]")}, {av("[PRÉNOM NOM À COMPLÉTER]")}, {av("[ADRESSE À COMPLÉTER]")}, Lausanne, Suisse.'),
+    ("Contact", f'{av("[E-MAIL À COMPLÉTER]")} · {av("[TÉLÉPHONE À COMPLÉTER]")}'),
+    ("IDE et TVA", f'{av("[N° IDE À COMPLÉTER]")} · {av("[TVA : ASSUJETTISSEMENT À CONFIRMER]")}'),
+    ("Hébergeur", av("[HÉBERGEUR À COMPLÉTER : nom, adresse, pays]")),
+    ("Visuels", "Les visuels marqués « Exemple » sont des réalisations de démonstration, pas des projets clients. Les vidéos d’exemple seront ajoutées dès qu’elles existeront."),
     ("Plateformes citées", "ImmoScout24, Homegate, Google, Airbnb, Booking, Instagram, TikTok et YouTube sont des marques de leurs propriétaires. Velora n’est lié à aucune de ces plateformes. Leurs règles peuvent changer sans préavis."),
-    ("Crédits", 'Cartes © les contributeurs d’<a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>. Fond de carte de la Suisse romande © OFS, swisstopo. Polices Inter Tight et Instrument Serif, licence SIL Open Font License.'),
+    ("Crédits", 'Cartes © les contributeurs d’<a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>. Fond de carte de la Suisse romande © OFS, swisstopo. Polices Anton, Archivo et Herr Von Muellerhoff, licence SIL Open Font License.'),
 ])
 
 # ---------------------------------------------------------------- Confidentialité
+# Outil d'IA : politique de confidentialité de Higgsfield consultée le 6.12.2026 (version du 31.10.2026),
+# https://higgsfield.ai/privacy-policy : société américaine (San Francisco), traitement aux États-Unis,
+# site au Kazakhstan, prestataires dans le monde ; garanties citées : EU-U.S. DPF, extension UK, clauses types ;
+# entrées et résultats utilisables pour entraîner ses modèles ; contenus supprimés gardés jusqu'à 30 jours.
 confidentialite = '      <h1>Politique de confidentialité</h1>\n      <p>Cette politique suit la loi fédérale sur la protection des données (nLPD).</p>\n' + sections([
-    ("Responsable", f'Velora, {av("[PRÉNOM NOM]")}, {av("[ADRESSE]")}, {av("[E-MAIL]")}.'),
-    ("Données collectées", "Celles du formulaire (nom, agence, e-mail, téléphone, lien, message)&nbsp;; pour une commande, les photos, l’adresse du bien et les données de facturation&nbsp;; les journaux techniques de l’hébergeur (adresse IP, date, page consultée)&nbsp;; des statistiques de visite anonymes, décrites ci-dessous."),
+    ("Responsable", f'Velora, {av("[PRÉNOM NOM À COMPLÉTER]")}, {av("[ADRESSE À COMPLÉTER]")}, Lausanne, {av("[E-MAIL À COMPLÉTER]")}.'),
+    ("Données collectées", "Celles du formulaire (nom, agence, e-mail, téléphone, lien, message)&nbsp;; pour une commande, les photos du bien, son adresse et les données de facturation&nbsp;; les journaux techniques de l’hébergeur (adresse IP, date, page consultée)&nbsp;; des statistiques de visite anonymes, décrites ci-dessous."),
     ("Utilisation", "Répondre à votre demande, réaliser et livrer la commande, facturer, et savoir quelles pages sont lues pour améliorer le site. Rien d’autre, et aucune revente."),
+    ("Outil d’intelligence artificielle et transfert hors de Suisse", [
+        "Pour créer la vidéo, nous envoyons les photos du bien à Higgsfield (Higgsfield Inc., San Francisco, États-Unis). Nous n’y joignons ni votre nom, ni vos coordonnées, ni l’adresse exacte du bien.",
+        "Selon sa politique de confidentialité (version du 31 octobre 2026), Higgsfield traite les données aux États-Unis, dispose d’un site au Kazakhstan et fait appel à des prestataires dans le monde entier. Vos photos quittent donc la Suisse. Pour les États-Unis, la Suisse ne reconnaît un niveau de protection adéquat qu’aux entreprises certifiées selon le Swiss-U.S. Data Privacy Framework&nbsp;; la politique de Higgsfield cite le cadre européen et britannique, pas le cadre suisse. Le Kazakhstan ne figure pas parmi les pays reconnus par la Suisse.",
+        f'Garanties appliquées&nbsp;: {av("[À CONFIRMER : clauses contractuelles types reconnues par le PFPDT, ou votre consentement exprès à la commande]")}.',
+        f'Higgsfield indique pouvoir utiliser les contenus reçus et produits pour entraîner et améliorer ses modèles d’IA, et garder jusqu’à 30 jours (plus ses sauvegardes) les contenus supprimés. {av("[À CONFIRMER : possibilité de désactiver cet usage avec l’offre utilisée]")}',
+    ]),
     ("Statistiques de visite", [
         "Nous comptons les visites avec un outil installé sur notre propre serveur, sans cookie et sans service tiers. Pour chaque jour, il enregistre seulement des totaux&nbsp;: les pages vues, le nom du site d’où vient le visiteur (par exemple google.com, sans l’adresse de la page), le type d’écran (mobile, tablette ou ordinateur), les clics sur «&nbsp;Commander&nbsp;» et l’envoi du formulaire.",
         "Aucune adresse IP, aucun identifiant et aucun profil ne sont enregistrés&nbsp;: il est impossible de savoir qui a vu quoi. Si votre navigateur envoie le signal «&nbsp;Do Not Track&nbsp;» ou «&nbsp;Global Privacy Control&nbsp;», rien n’est compté.",
     ]),
-    ("Cookies", "Aucun cookie, ni de suivi, ni publicitaire, ni de mesure d’audience. C’est pourquoi le site n’affiche pas de bandeau de consentement. Une vidéo YouTube ne se charge que si vous cliquez dessus, depuis youtube-nocookie.com. Google reçoit alors des données de connexion."),
+    ("Cookies", "Aucun cookie, ni de suivi, ni publicitaire, ni de mesure d’audience. C’est pourquoi le site n’affiche pas de bandeau de consentement. Le calculateur de prix fonctionne entièrement dans votre navigateur&nbsp;: rien n’est envoyé ni enregistré. Une vidéo YouTube ne se charge que si vous cliquez dessus, depuis youtube-nocookie.com. Google reçoit alors des données de connexion."),
     ("Protection contre les envois abusifs", "Pour limiter le nombre de demandes envoyées depuis une même connexion, le formulaire garde pendant une heure une empreinte chiffrée et irréversible de l’adresse IP. Elle est ensuite effacée."),
-    ("Destinataires", f'L’hébergeur du site {av("[INFOMANIAK, SUISSE — À VALIDER]")}&nbsp;; l’outil d’IA qui génère les vidéos {av("[NOM ET PAYS DE TRAITEMENT À VALIDER]")}. Si des photos sont traitées hors de Suisse, cette politique le dira, avec les garanties appliquées.'),
-    ("Conservation", f'Demandes sans suite&nbsp;: {av("[DURÉE À VALIDER]")}&nbsp;; photos des commandes&nbsp;: {av("[DURÉE À VALIDER]")}&nbsp;; statistiques de visite&nbsp;: {av("[DURÉE À VALIDER]")}&nbsp;; pièces comptables&nbsp;: 10 ans (obligation légale).'),
-    ("Vos droits", f'Accès, rectification, effacement et opposition, sur simple e-mail à {av("[E-MAIL]")}. Vous pouvez aussi vous adresser au Préposé fédéral à la protection des données et à la transparence (PFPDT).'),
-    ("Mise à jour", av("[DATE DE PUBLICATION]")),
+    ("Destinataires", [
+        f'L’hébergeur du site et de la messagerie&nbsp;: {av("[HÉBERGEUR À COMPLÉTER : nom et pays]")}.',
+        "Higgsfield, pour la création des vidéos (voir plus haut).",
+        f'Pour le paiement, uniquement le service que vous choisissez&nbsp;: {av("[SERVICES DE PAIEMENT RÉELLEMENT UTILISÉS À CONFIRMER : par ex. TWINT, Revolut, banque, PayPal, prestataire du lien de paiement par carte]")}. Aucun paiement ne se fait sur ce site.',
+    ]),
+    ("Conservation", [
+        "Messages du formulaire&nbsp;: supprimés au bout de 12 mois sans suite.",
+        "Photos et fichiers des clients&nbsp;: supprimés 90 jours après la livraison.",
+        f'Mini-site&nbsp;: conservé pendant la durée d’hébergement prévue ({av("[DURÉE D’HÉBERGEMENT À COMPLÉTER]")}), puis supprimé.',
+        "Statistiques de visite (totaux par jour, sans donnée personnelle)&nbsp;: 24 mois.",
+        f'Journaux techniques de l’hébergeur&nbsp;: {av("[DURÉE FIXÉE PAR L’HÉBERGEUR À COMPLÉTER]")}. Pièces comptables&nbsp;: 10 ans (obligation légale).',
+    ]),
+    ("Vos droits", f'Accès, rectification, effacement et opposition, sur simple e-mail à {av("[E-MAIL À COMPLÉTER]")}. Vous pouvez aussi vous adresser au Préposé fédéral à la protection des données et à la transparence (PFPDT).'),
+    ("Mise à jour", av("[DATE DE PUBLICATION À COMPLÉTER]")),
 ])
 
 # ---------------------------------------------------------------- Conditions générales
-conditions = '''      <h1>Conditions générales</h1>
+conditions = """      <h1>Conditions générales</h1>
       <p>Ces conditions s’appliquent à chaque commande passée à Velora et à l’utilisation de ce site.</p>
-''' + sections([
+""" + sections([
     ("1. Le service", [
-        "Velora réalise, à partir des photos d’un bien fournies par le client, une vidéo de visite et des rendus 3D. La formule Complet comprend en plus un mini-site dédié au bien et la vidéo aux formats 16:9, 9:16 et 30 secondes.",
+        "Velora réalise, à partir des photos d’un bien fournies par le client, une vidéo de visite créée avec un outil d’intelligence artificielle et deux plans 3D. La formule Complet comprend en plus un mini-site dédié au bien et la vidéo aux formats 16:9, 9:16 et 30 secondes.",
         "Velora ne se déplace pas et ne prend aucune photo&nbsp;: le travail repose uniquement sur les photos existantes.",
     ]),
-    ("2. Commande", "Le client envoie sa demande par le formulaire du site ou par e-mail. Velora confirme par écrit le prix et le délai. La commande est conclue lorsque le client accepte cette confirmation."),
+    ("2. Commande", "Le client envoie sa demande par le formulaire du site ou par e-mail. Velora répond en moins de 24&nbsp;h et confirme par écrit le prix et le délai. La commande est conclue lorsque le client accepte cette confirmation."),
     ("3. Prix et paiement", [
-        f'Essentiel&nbsp;: CHF&nbsp;50.– par bien. Complet&nbsp;: CHF&nbsp;200.– par bien. Plusieurs biens par mois&nbsp;: tarif sur demande. {av("[MENTION TVA À VALIDER : « TVA incluse », « hors TVA » ou « non assujetti à la TVA »]")}',
-        f'Paiement par TWINT, virement ou facture QR, {av("[MOMENT DU PAIEMENT À VALIDER : à la commande ou à la livraison]")}. Facture payable dans un délai de {av("[DÉLAI À VALIDER]")}.',
+        "Prix de base par bien&nbsp;: Essentiel CHF&nbsp;50.–, jusqu’à 3 pièces, 1 niveau habitable et 15 photos&nbsp;; Complet CHF&nbsp;200.–, jusqu’à 5 pièces, 2 niveaux habitables et 30 photos.",
+        "Suppléments&nbsp;: + CHF&nbsp;10.– par pièce au-delà de celles comprises (+ CHF&nbsp;5.– par demi-pièce)&nbsp;; + CHF&nbsp;20.– par niveau habitable en plus&nbsp;; Express, livraison en moins de 24&nbsp;h, + CHF&nbsp;20.–. Au-delà de 10 pièces, de 4 niveaux ou du nombre de photos compris&nbsp;: sur devis. Plusieurs biens par mois&nbsp;: tarif sur demande.",
+        "Le prix donné par le calculateur du site est indicatif. Le prix final dépend du bien et il est confirmé par écrit avant le début du travail.",
+        f'Prix en francs suisses. Prix fixes en euros&nbsp;: {av("[MONTANTS EN EUROS À COMPLÉTER]")}. {av("[TVA : ASSUJETTISSEMENT À CONFIRMER]")}',
+        f'Paiement sur facture, par TWINT, Revolut, virement bancaire ou facture QR, carte bancaire ou PayPal (par un lien de paiement envoyé avec la facture). Aucun paiement ne se fait sur le site. {av("[MOMENT DU PAIEMENT À COMPLÉTER : à la commande ou à la livraison]")}. Facture payable dans un délai de {av("[DÉLAI À COMPLÉTER]")}.',
     ]),
-    ("4. Photos fournies par le client", "Le client garantit qu’il a le droit d’utiliser les photos qu’il transmet (accord du photographe et du propriétaire du bien, le cas échéant) et qu’elles montrent le bien tel qu’il est. Il répond de toute réclamation d’un tiers à ce sujet."),
+    ("4. Photos fournies par le client", [
+        "Le client garantit qu’il a le droit d’utiliser les photos qu’il transmet (accord du photographe et du propriétaire du bien, le cas échéant) et qu’elles montrent le bien tel qu’il est. Il répond de toute réclamation d’un tiers à ce sujet.",
+        'Pour créer la vidéo, les photos sont transmises à l’outil d’IA Higgsfield, aux États-Unis. Les détails figurent dans la <a href="../confidentialite/">politique de confidentialité</a>. Les photos et fichiers du client sont supprimés 90 jours après la livraison.',
+    ]),
     ("5. Réalisation", [
-        "Seule la caméra bouge&nbsp;: Velora n’ajoute, n’efface ni n’agrandit rien de ce que montrent les photos. Chaque plan est vérifié par un humain avant la livraison.",
-        f'Les rendus 3D suivent le plan et l’aménagement visibles sur les photos. Ce qu’aucune photo ne montre reste neutre. {av("[À VALIDER]")}',
+        "Seule la caméra bouge&nbsp;: Velora n’ajoute, n’efface ni n’agrandit rien de ce que montrent les photos. Chaque séquence est vérifiée par un humain avant la livraison.",
+        "Les plans 3D suivent le plan et l’aménagement visibles sur les photos. Ce que la photo ne montre pas, on ne l’invente pas.",
         "Si un numéro de rue ou une plaque est visible sur une photo, Velora le signale au client avant la livraison.",
     ]),
-    ("6. Délai et livraison", f'Livraison dans un délai de {av("[DÉLAI À VALIDER]")} après réception de toutes les photos, par lien de téléchargement. Pour plusieurs biens, la date de livraison est fixée à la commande.'),
-    ("7. Retouches", f'Le client a droit à {av("[NOMBRE À VALIDER]")} séries de retouches, à demander dans un délai de {av("[DÉLAI À VALIDER]")} après la livraison. Un plan qui ne convient pas est refait ou retiré.'),
-    ("8. Droits d’utilisation", f'Une fois la facture payée, le client utilise la vidéo et les rendus 3D comme il le souhaite, sans limite de durée. Velora ne les montre nulle part sans l’accord écrit du client. {av("[À VALIDER : conditions exactes de cession]")}'),
-    ("9. Mini-site (formule Complet)", f'Le mini-site est hébergé par Velora pendant {av("[DURÉE À VALIDER]")}. Le client fournit et vérifie les informations qui y figurent (prix, surface, disponibilité, coordonnées du courtier). L’adresse exacte du bien n’y apparaît pas&nbsp;: la carte montre une position approximative.'),
+    ("6. Délai et livraison", "Livraison en 24 à 48&nbsp;h après réception de toutes les photos&nbsp;; en Express, en moins de 24&nbsp;h. La livraison se fait par lien de téléchargement. Pour plusieurs biens, la date de livraison est fixée à la commande."),
+    ("7. Retouches", f'Une série de retouches est comprise dans l’Essentiel, deux dans le Complet. Elles sont livrées en moins de 24&nbsp;h et doivent être demandées dans un délai de {av("[DÉLAI À COMPLÉTER]")} après la livraison. Une séquence qui ne convient pas est refaite ou retirée.'),
+    ("8. Droits d’utilisation", f'Une fois la facture payée, le client utilise la vidéo et les plans 3D comme il le souhaite, sans limite de durée. Velora ne les montre nulle part sans l’accord écrit du client. {av("[CONDITIONS EXACTES DE CESSION À COMPLÉTER]")}'),
+    ("9. Mini-site (formule Complet)", f'Le mini-site est hébergé par Velora pendant {av("[DURÉE D’HÉBERGEMENT À COMPLÉTER]")}, puis supprimé. Le client fournit et vérifie les informations qui y figurent (prix, surface, disponibilité, coordonnées du courtier). L’adresse exacte du bien n’y apparaît pas&nbsp;: la carte montre une position approximative.'),
     ("10. Publication", "Le client publie la vidéo sous sa propre responsabilité. Les règles des plateformes (ImmoScout24, Homegate, Google, réseaux sociaux…) peuvent changer sans préavis. Airbnb et Booking n’acceptent pas de vidéo dans l’annonce."),
-    ("11. Annulation", f'{av("[CONDITIONS D’ANNULATION À VALIDER : avant le début du travail, après le début du travail]")}'),
+    ("11. Annulation", av("[CONDITIONS D’ANNULATION À COMPLÉTER : avant le début du travail, après le début du travail]")),
     ("12. Responsabilité", "La responsabilité de Velora est limitée au montant de la commande concernée, sauf faute grave ou intentionnelle. Velora ne répond pas des décisions prises par les plateformes de diffusion."),
     ("13. Utilisation du site", "Les textes, visuels et vidéos de ce site sont protégés. Les visuels marqués « Exemple » sont des démonstrations, pas des projets clients. Velora s’efforce de garder le site accessible, sans pouvoir le garantir en permanence."),
     ("14. Données personnelles", 'Le traitement des données est décrit dans la <a href="../confidentialite/">politique de confidentialité</a>.'),
-    ("15. Droit applicable et for", f'Le droit suisse s’applique. Le for est à {av("[VILLE À VALIDER]")}, sous réserve des fors impératifs prévus par la loi.'),
-    ("Version", av("[DATE DE PUBLICATION]")),
+    ("15. Droit applicable et for", "Le droit suisse s’applique. Le for est à Lausanne, sous réserve des fors impératifs prévus par la loi."),
+    ("Version", av("[DATE DE PUBLICATION À COMPLÉTER]")),
 ])
 
 # ---------------------------------------------------------------- Merci et 404
-merci = f'''      <h1>Merci.</h1>
-      <p>Merci, votre demande est bien arrivée. Nous vous répondons sous {av("[DÉLAI DE RÉPONSE À VALIDER]")}.</p>
+merci = '''      <h1>Merci.</h1>
+      <p>Merci, votre demande est bien arrivée. Nous vous répondons en moins de 24&nbsp;h.</p>
       <p class="page-retour"><a class="lien-fleche" href="../">Retour à l’accueil</a></p>'''
 
 introuvable = '''      <h1>Page introuvable.</h1>
@@ -179,10 +207,14 @@ if __name__ == "__main__":
     page("mentions-legales/index.html", "../", "Mentions légales · Velora",
          "Mentions légales du site Velora : éditeur, contact, crédits.", mentions)
     page("confidentialite/index.html", "../", "Politique de confidentialité · Velora",
-         "Comment Velora traite vos données : formulaire, commandes, statistiques sans cookie, conservation et vos droits (nLPD).", confidentialite)
+         "Comment Velora traite vos données : formulaire, commandes, outil d’IA et transfert hors de Suisse, statistiques sans cookie, conservation et vos droits (nLPD).", confidentialite)
     page("conditions-generales/index.html", "../", "Conditions générales · Velora",
-         "Conditions générales de Velora : commande, prix, paiement, délais, retouches, droits d’utilisation de la vidéo et des rendus 3D.", conditions)
+         "Conditions générales de Velora : commande, prix et suppléments, paiement, délais, retouches, droits d’utilisation de la vidéo et des plans 3D.", conditions)
     page("merci/index.html", "../", "Merci · Velora", "Votre demande est bien arrivée.", merci, robots="noindex")
     # 404 : chemins absolus, car la page peut être servie à n'importe quelle adresse.
     page("404.html", "/", "Page introuvable · Velora", "Cette page n’existe pas ou a été déplacée.",
          introuvable, robots="noindex", corps_attr=" data-page-introuvable")
+    from design_system import CONTENU as DS
+    page("design-system/index.html", "../", "Design system · Velora",
+         "Couleurs, polices, espacements, boutons et logo du site Velora.", DS,
+         robots="noindex, nofollow", main_classe="page-simple page-ds")
