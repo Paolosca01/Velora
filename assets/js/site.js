@@ -1,6 +1,7 @@
 /* Velora — scripts du site (aucune dépendance, aucun cookie). */
 (function () {
   "use strict";
+  var scriptSite = document.currentScript; // lu tout de suite : n'existe que pendant le premier passage
 
   /* Textes de l'interface. Pour la version allemande, compléter « de ». */
   var TEXTES = {
@@ -17,6 +18,9 @@
       ok: "Merci, votre demande est bien arrivée. Nous vous répondons en moins de 24 h.",
       erreur: ["L’envoi n’a pas fonctionné. Réessayez, ou écrivez-nous à ", "[E-MAIL À COMPLÉTER]", "."],
       horsLigne: "Vous êtes hors ligne : votre demande n’a pas pu être envoyée. Réessayez une fois connecté.",
+      majTexte: "Nouvelle version disponible",
+      majBouton: "Mettre à jour",
+      majFermer: "Fermer ce message",
       demoContact: "Exemple : sur un vrai mini-site, ce bouton joint directement le courtier.",
       fermerImage: "Fermer",
       precedente: "Image précédente",
@@ -467,6 +471,120 @@
 
   /* ---------- Mention TVA sous les prix (vide tant que l'assujettissement n'est pas confirmé) ---------- */
   document.querySelectorAll("[data-mention-tva]").forEach(function (el) { el.textContent = TARIFS.mentionTVA; });
+
+  /* ---------- App installable (PWA) : service worker, mise à jour, installation ----------
+     Aucune notification, aucune donnée collectée : le service worker garde seulement une copie
+     technique des pages et fichiers du site (voir sw.js). Ne fonctionne qu'en https (ou sur localhost). */
+  var racineSite = null;
+  try { racineSite = scriptSite ? new URL("../../", scriptSite.src) : null; } catch (e) { racineSite = null; }
+  var miseAJourDemandee = false;
+
+  function proposerMiseAJour(travailleur) {
+    if (!travailleur || document.querySelector("[data-maj]")) return;
+    var bandeau = document.createElement("div");
+    bandeau.className = "maj";
+    bandeau.setAttribute("data-maj", "");
+    bandeau.setAttribute("role", "status");
+    var texte = document.createElement("p");
+    texte.textContent = t("majTexte");
+    var bouton = document.createElement("button");
+    bouton.type = "button";
+    bouton.className = "maj-bouton";
+    bouton.textContent = t("majBouton");
+    var fermer = document.createElement("button");
+    fermer.type = "button";
+    fermer.className = "maj-fermer";
+    fermer.setAttribute("aria-label", t("majFermer"));
+    fermer.textContent = "×";
+    bouton.addEventListener("click", function () {
+      miseAJourDemandee = true;
+      bouton.disabled = true;
+      travailleur.postMessage({ type: "MISE_A_JOUR" });
+      // Si la nouvelle version était déjà active (autre onglet), on recharge simplement.
+      setTimeout(function () { location.reload(); }, 3000);
+    });
+    fermer.addEventListener("click", function () { bandeau.remove(); });
+    bandeau.appendChild(texte);
+    bandeau.appendChild(bouton);
+    bandeau.appendChild(fermer);
+    document.body.appendChild(bandeau);
+  }
+
+  if ("serviceWorker" in navigator && racineSite && /^https?:$/.test(location.protocol)) {
+    var rechargement = false;
+    navigator.serviceWorker.addEventListener("controllerchange", function () {
+      // Première installation : rien à recharger. Mise à jour demandée : on recharge une seule fois.
+      if (miseAJourDemandee && !rechargement) { rechargement = true; location.reload(); }
+    });
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register(new URL("sw.js", racineSite).href, { scope: racineSite.pathname }).then(function (reg) {
+        if (reg.waiting && navigator.serviceWorker.controller) proposerMiseAJour(reg.waiting);
+        reg.addEventListener("updatefound", function () {
+          var nouveau = reg.installing;
+          if (!nouveau) return;
+          nouveau.addEventListener("statechange", function () {
+            if (nouveau.state === "installed" && navigator.serviceWorker.controller) proposerMiseAJour(nouveau);
+          });
+        });
+        // App restée ouverte : on vérifie au plus toutes les 30 minutes, quand on y revient.
+        var derniereVerification = Date.now();
+        document.addEventListener("visibilitychange", function () {
+          if (document.visibilityState !== "visible" || Date.now() - derniereVerification < 30 * 60 * 1000) return;
+          derniereVerification = Date.now();
+          reg.update().catch(function () {});
+        });
+      }).catch(function () { /* sans service worker, le site fonctionne normalement */ });
+    });
+  }
+
+  // Bouton « Installer l'app » : invite native (Android, Chrome, Edge), instructions sur iPhone,
+  // sinon lien vers la page /app/. Masqué quand l'app est déjà installée.
+  var racineDoc = document.documentElement;
+  var modeApp = window.matchMedia("(display-mode: standalone)");
+  function majModeApp() {
+    racineDoc.classList.toggle("app-installee", modeApp.matches || window.navigator.standalone === true);
+  }
+  majModeApp();
+  if (modeApp.addEventListener) modeApp.addEventListener("change", majModeApp);
+  var ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  var inviteInstallation = null;
+  window.addEventListener("beforeinstallprompt", function (e) {
+    e.preventDefault(); // pas de bannière automatique : seulement le bouton discret
+    inviteInstallation = e;
+    racineDoc.classList.add("installation-possible");
+  });
+  window.addEventListener("appinstalled", function () {
+    inviteInstallation = null;
+    racineDoc.classList.remove("installation-possible");
+    racineDoc.classList.add("app-installee");
+  });
+  document.querySelectorAll("[data-installer-bouton]").forEach(function (b) {
+    b.addEventListener("click", function (e) {
+      var bloc = b.closest("[data-installer]");
+      var aide = bloc ? bloc.querySelector("[data-installer-aide]") : null;
+      if (inviteInstallation) {
+        e.preventDefault();
+        var invite = inviteInstallation;
+        inviteInstallation = null; // une invite ne sert qu'une fois ; le navigateur en propose une autre plus tard
+        racineDoc.classList.remove("installation-possible");
+        invite.prompt();
+      } else if (ios && aide) {
+        e.preventDefault();
+        aide.hidden = false;
+      }
+    });
+  });
+
+  /* ---------- Page hors ligne ---------- */
+  document.querySelectorAll("[data-recharger]").forEach(function (b) {
+    b.addEventListener("click", function () { location.reload(); });
+  });
+  if ("caches" in window) {
+    document.querySelectorAll("[data-si-en-cache]").forEach(function (el) {
+      var cible = new URL(el.getAttribute("data-si-en-cache"), location.href).href;
+      caches.match(cible, { ignoreSearch: true }).then(function (r) { if (!r) el.hidden = true; }).catch(function () {});
+    });
+  }
 
   /* ---------- Mini-site : boutons de contact de démonstration ---------- */
   var noteContact = document.querySelector("[data-contact-note]");

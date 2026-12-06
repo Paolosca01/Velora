@@ -4,7 +4,8 @@ Usage (depuis la racine du dépôt) :
     python3 tools/pages.py
     python3 tools/domaine.py https://velora-studio.ch   # à relancer ensuite (liens canoniques)
 
-Pages produites : mentions-legales/, confidentialite/, conditions-generales/, merci/, 404.html
+Pages produites : mentions-legales/, confidentialite/, conditions-generales/, merci/, 404.html,
+app/ (installer l'app), offline.html (page hors ligne du service worker)
 et design-system/ (non indexée, contenu dans tools/design_system.py).
 Les valeurs entre crochets [À COMPLÉTER] ou [À CONFIRMER] s'affichent surlignées sur le site.
 Modifier les textes ici plutôt que dans les fichiers HTML produits, qui seraient écrasés.
@@ -25,19 +26,20 @@ def page(chemin, base, titre, description, contenu, robots=None, corps_attr="", 
 <html lang="fr-CH">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{titre}</title>
 <meta name="description" content="{description}">{r}
 <meta name="theme-color" content="#F0E5DB">
+<meta name="apple-mobile-web-app-title" content="Velora">
 <link rel="icon" href="{base}favicon.ico" sizes="32x32">
 <link rel="icon" href="{base}favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="{base}apple-touch-icon.png">
-<link rel="manifest" href="{base}site.webmanifest">
+<link rel="manifest" href="{base}manifest.webmanifest">
 <link rel="preload" href="{base}assets/fonts/anton-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="{base}assets/fonts/archivo-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="{base}assets/css/tokens.css?v=4">
-<link rel="stylesheet" href="{base}assets/css/site.css?v=4">
-<script src="{base}assets/js/site.js?v=4" defer></script>
+<link rel="stylesheet" href="{base}assets/css/tokens.css?v=5">
+<link rel="stylesheet" href="{base}assets/css/site.css?v=5">
+<script src="{base}assets/js/site.js?v=5" defer></script>
 </head>
 <body{corps_attr}>
 <a class="lien-evitement" href="#contenu">Aller au contenu</a>
@@ -80,6 +82,7 @@ def page(chemin, base, titre, description, contenu, robots=None, corps_attr="", 
       <p>{av("[E-MAIL À COMPLÉTER]")} · {av("[TÉLÉPHONE À COMPLÉTER]")}</p>
       <p>{av("[N° IDE À COMPLÉTER]")}</p>
       <p class="pied-liens"><a href="{base}mentions-legales/">Mentions légales</a> · <a href="{base}confidentialite/">Politique de confidentialité</a> · <a href="{base}conditions-generales/">Conditions générales</a></p>
+{installer(base)}
     </div>
     <p class="pied-signature">Seule la caméra bouge.</p>
     <p class="pied-copyright">© 2026 Velora · Lausanne</p>
@@ -96,6 +99,14 @@ def page(chemin, base, titre, description, contenu, robots=None, corps_attr="", 
     cible.parent.mkdir(parents=True, exist_ok=True)
     cible.write_text(html, encoding="utf-8")
     print("écrit", cible.relative_to(RACINE))
+
+
+def installer(base):
+    """Lien discret « Installer l'app » du pied de page (masqué quand l'app est déjà installée)."""
+    return f'''      <div class="pied-app" data-installer>
+        <a class="pied-app-lien" href="{base}app/" data-installer-bouton>Installer l’app</a>
+        <p class="pied-app-aide" data-installer-aide hidden>Sur iPhone, dans Safari&nbsp;: touchez <strong>Partager</strong>, puis <strong>Sur l’écran d’accueil</strong>. <a href="{base}app/">Toutes les étapes</a></p>
+      </div>'''
 
 
 def sections(items):
@@ -146,7 +157,10 @@ confidentialite = '      <h1>Politique de confidentialité</h1>\n      <p>Cette 
         f'Garanties appliquées&nbsp;: {av("[À CONFIRMER : clauses contractuelles types reconnues par le PFPDT, ou votre consentement exprès à la commande]")}.',
         f'Higgsfield indique pouvoir utiliser les contenus reçus et produits pour entraîner et améliorer ses modèles d’IA, et garder jusqu’à 30 jours (plus ses sauvegardes) les contenus supprimés. {av("[À CONFIRMER : possibilité de désactiver cet usage avec l’offre utilisée]")}',
     ]),
-    ("Cookies", "Aucun cookie, ni de suivi, ni publicitaire, ni de mesure d’audience. C’est pourquoi le site n’affiche pas de bandeau de consentement. Le calculateur de prix fonctionne entièrement dans votre navigateur&nbsp;: rien n’est envoyé ni enregistré. Une vidéo YouTube ne se charge que si vous cliquez dessus, depuis youtube-nocookie.com. Google reçoit alors des données de connexion."),
+    ("Cookies et stockage sur votre appareil", [
+        "Aucun cookie, ni de suivi, ni publicitaire, ni de mesure d’audience. C’est pourquoi le site n’affiche pas de bandeau de consentement. Le calculateur de prix fonctionne entièrement dans votre navigateur&nbsp;: rien n’est envoyé ni enregistré. Une vidéo YouTube ne se charge que si vous cliquez dessus, depuis youtube-nocookie.com. Google reçoit alors des données de connexion.",
+        'Pour que le site et l’<a href="../app/">app Velora</a> s’ouvrent vite et restent lisibles hors ligne, votre navigateur garde une copie des pages et des fichiers du site (textes, styles, polices, images). C’est un stockage technique, géré par un «&nbsp;service worker&nbsp;»&nbsp;: il ne contient aucune donnée personnelle, ne nous est pas transmis et ne sert pas à vous suivre. Vous pouvez l’effacer dans les réglages de votre navigateur (données des sites) ou en supprimant l’app. L’app n’envoie aucune notification et ne demande aucune autorisation.',
+    ]),
     ("Protection contre les envois abusifs", "Le formulaire contient un champ invisible qui piège les robots, et Netlify filtre les messages avec Akismet (voir plus haut). Il n’y a ni captcha, ni cookie."),
     ("Destinataires", [
         "L’hébergeur du site et du formulaire&nbsp;: Netlify, Inc., États-Unis (voir plus haut), avec son prestataire anti-spam Akismet.",
@@ -211,6 +225,50 @@ introuvable = '''      <h1>Page introuvable.</h1>
       <p>Cette page n’existe pas ou a été déplacée. Vous trouverez les exemples, les tarifs et le formulaire de commande sur la page d’accueil.</p>
       <p class="page-retour"><a class="lien-fleche" href="/">Retour à l’accueil</a></p>'''
 
+# ---------------------------------------------------------------- Installer l'app
+# Aucune fausse mention « Disponible sur l'App Store / Google Play » : l'app s'installe depuis le site.
+app = f'''      <h1>Installer l’app Velora</h1>
+      <p>Velora s’installe sur votre téléphone comme une application, directement depuis ce site&nbsp;: sans passer par un store, sans compte, gratuitement. Elle a sa propre icône, s’ouvre en plein écran et se charge vite. Les pages déjà ouvertes restent lisibles hors ligne, le calculateur de prix compris.</p>
+      <p class="app-deja"><strong>C’est fait&nbsp;: vous utilisez déjà l’app Velora.</strong></p>
+      <p class="installer-natif" data-installer><button class="btn btn-plein" type="button" data-installer-bouton>Installer l’app</button></p>
+      <h2>Sur iPhone et iPad (Safari)</h2>
+      <ol class="etapes-installation">
+        <li>Ouvrez <strong>velora-studio.ch</strong> dans Safari.</li>
+        <li>Touchez le bouton <strong>Partager</strong> (le carré avec une flèche vers le haut). Selon la version d’iOS, il se trouve dans la barre du bas ou dans le menu <strong>···</strong>.</li>
+        <li>Touchez <strong>Sur l’écran d’accueil</strong> (faites défiler la liste si besoin).</li>
+        <li>Touchez <strong>Ajouter</strong>. L’icône Velora apparaît sur l’écran d’accueil.</li>
+      </ol>
+      <h2>Sur Android (Chrome)</h2>
+      <ol class="etapes-installation">
+        <li>Ouvrez <strong>velora-studio.ch</strong> dans Chrome.</li>
+        <li>Touchez <strong>Installer</strong> si le message apparaît en bas de l’écran. Sinon, ouvrez le menu <strong>⋮</strong> en haut à droite.</li>
+        <li>Touchez <strong>Installer l’application</strong> ou <strong>Ajouter à l’écran d’accueil</strong>, selon la version.</li>
+        <li>Confirmez avec <strong>Installer</strong>. L’icône Velora apparaît avec vos applications.</li>
+      </ol>
+      <h2>Sur ordinateur (Chrome ou Edge)</h2>
+      <p>Cliquez sur l’icône d’installation à droite de la barre d’adresse, puis sur <strong>Installer</strong>.</p>
+      <h2>Bon à savoir</h2>
+      <ul>
+        <li>L’app ne collecte aucune donnée, n’envoie aucune notification et ne demande aucune autorisation.</li>
+        <li>Elle se met à jour toute seule. Quand une nouvelle version est en ligne, un petit bandeau vous propose de la charger.</li>
+        <li>Pour la supprimer&nbsp;: appui long sur l’icône, puis <strong>Supprimer</strong> (iPhone) ou <strong>Désinstaller</strong> (Android).</li>
+        <li>Détails sur le stockage technique dans la <a href="../confidentialite/">politique de confidentialité</a>.</li>
+      </ul>
+      <p class="page-retour"><a class="lien-fleche" href="../">Retour à l’accueil</a></p>'''
+
+# ---------------------------------------------------------------- Hors ligne (servie par sw.js, chemins absolus)
+hors_ligne = f'''      <h1>Vous êtes hors ligne.</h1>
+      <p>Cette page n’a pas pu se charger&nbsp;: votre appareil n’est pas connecté à internet.</p>
+      <p class="page-retour"><button class="btn btn-plein" type="button" data-recharger>Réessayer</button></p>
+      <h2>Ce qui fonctionne encore</h2>
+      <ul>
+        <li>Les pages déjà ouvertes sur cet appareil.</li>
+        <li data-si-en-cache="/">Le <a href="/#calculateur">calculateur de prix</a>, qui fonctionne sans connexion.</li>
+        <li>Le formulaire de commande s’affiche, mais il ne peut être envoyé qu’une fois connecté.</li>
+      </ul>
+      <h2>Nous joindre</h2>
+      <p>{av("[E-MAIL À COMPLÉTER]")} · {av("[TÉLÉPHONE À COMPLÉTER]")}</p>'''
+
 if __name__ == "__main__":
     page("mentions-legales/index.html", "../", "Mentions légales · Velora",
          "Mentions légales du site Velora : éditeur, contact, crédits.", mentions)
@@ -222,6 +280,9 @@ if __name__ == "__main__":
     # 404 : chemins absolus, car la page peut être servie à n'importe quelle adresse.
     page("404.html", "/", "Page introuvable · Velora", "Cette page n’existe pas ou a été déplacée.",
          introuvable, robots="noindex")
+    page("app/index.html", "../", "Installer l’app Velora · Velora",
+         "Installez l’app Velora sur iPhone ou Android, directement depuis le site : sans store, sans compte, utilisable hors ligne.", app)
+    page("offline.html", "/", "Hors ligne · Velora", "Vous êtes hors ligne.", hors_ligne, robots="noindex")
     from design_system import CONTENU as DS
     page("design-system/index.html", "../", "Design system · Velora",
          "Couleurs, polices, espacements, boutons et logo du site Velora.", DS,

@@ -2,12 +2,13 @@
 <html lang="fr-CH">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Vidéo immobilière et plans 3D à Lausanne et en Suisse romande · Velora</title>
 <meta name="description" content="Vos photos deviennent une vidéo de visite et deux plans 3D, sans shooting. Pour courtiers, régies et propriétaires en Suisse romande. Livré en 24 à 48 h, dès CHF 50.–">
 <link rel="canonical" href="https://velora-studio.ch/">
 <meta property="og:url" content="https://velora-studio.ch/">
 <meta name="theme-color" content="#F0E5DB">
+<meta name="apple-mobile-web-app-title" content="Velora">
 <!-- Quand la version allemande existera : <link rel="alternate" hreflang="fr-CH" href="https://velora-studio.ch/"> et <link rel="alternate" hreflang="de-CH" href="https://velora-studio.ch/de/"> -->
 <meta property="og:type" content="website">
 <meta property="og:locale" content="fr_CH">
@@ -22,12 +23,12 @@
 <link rel="icon" href="favicon.ico" sizes="32x32">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="manifest" href="site.webmanifest">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="assets/fonts/anton-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/archivo-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/tokens.css?v=4">
-<link rel="stylesheet" href="assets/css/site.css?v=4">
-<script src="assets/js/site.js?v=4" defer></script>
+<link rel="stylesheet" href="assets/css/tokens.css?v=5">
+<link rel="stylesheet" href="assets/css/site.css?v=5">
+<script src="assets/js/site.js?v=5" defer></script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -404,7 +405,7 @@
 
       <!-- Calculateur : affiché seulement si JavaScript fonctionne (sinon, la liste des suppléments ci-dessus suffit).
            Prix et règles dans assets/js/site.js, objet TARIFS (euros et mention TVA prévus). -->
-      <form class="calc" data-calc hidden aria-labelledby="t-calc">
+      <form class="calc" id="calculateur" data-calc hidden aria-labelledby="t-calc">
         <h3 id="t-calc">Calculez le prix de votre bien</h3>
         <div class="calc-grille">
           <div class="calc-champs">
@@ -670,6 +671,10 @@
       <p><span class="a-valider">[E-MAIL À COMPLÉTER]</span> · <span class="a-valider">[TÉLÉPHONE À COMPLÉTER]</span></p>
       <p><span class="a-valider">[N° IDE À COMPLÉTER]</span></p>
       <p class="pied-liens"><a href="mentions-legales/">Mentions légales</a> · <a href="confidentialite/">Politique de confidentialité</a> · <a href="conditions-generales/">Conditions générales</a></p>
+      <div class="pied-app" data-installer>
+        <a class="pied-app-lien" href="app/" data-installer-bouton>Installer l’app</a>
+        <p class="pied-app-aide" data-installer-aide hidden>Sur iPhone, dans Safari&nbsp;: touchez <strong>Partager</strong>, puis <strong>Sur l’écran d’accueil</strong>. <a href="app/">Toutes les étapes</a></p>
+      </div>
     </div>
     <p class="pied-signature">Seule la caméra bouge.</p>
     <p class="pied-copyright">© 2026 Velora · Lausanne</p>

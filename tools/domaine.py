@@ -23,6 +23,7 @@ PAGES = [
     ("conditions-generales/index.html", "/conditions-generales/", True),
     ("confidentialite/index.html", "/confidentialite/", True),
     ("mentions-legales/index.html", "/mentions-legales/", True),
+    ("app/index.html", "/app/", True),
     ("exemple-de-bien/index.html", "/exemple-de-bien/", False),  # exemple fictif : non indexé
     ("merci/index.html", "/merci/", False),
     ("design-system/index.html", "/design-system/", False),  # page interne : non indexée

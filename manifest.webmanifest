@@ -1,0 +1,35 @@
+{
+  "id": "/",
+  "name": "Velora",
+  "short_name": "Velora",
+  "description": "Vidéo de visite et plans 3D réalisés à partir des photos de votre bien. Calculez votre prix et commandez. Velora, Lausanne et Suisse romande.",
+  "lang": "fr-CH",
+  "dir": "ltr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#F0E5DB",
+  "theme_color": "#F0E5DB",
+  "categories": ["business"],
+  "icons": [
+    { "src": "/assets/img/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/assets/img/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/assets/img/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    {
+      "name": "Calculer mon prix",
+      "short_name": "Mon prix",
+      "description": "Le calculateur de prix de la vidéo de votre bien",
+      "url": "/#calculateur",
+      "icons": [{ "src": "/assets/img/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Demander une démo",
+      "short_name": "Démo",
+      "description": "Le formulaire pour nous écrire",
+      "url": "/#commander",
+      "icons": [{ "src": "/assets/img/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
+}

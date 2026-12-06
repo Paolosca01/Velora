@@ -121,9 +121,11 @@ CONTENU = f'''      <p class="num">Velora · Design system · Page non indexée<
         </div>
       </div>
 
-      <h2 id="ds-derives">07 / 07 · Favicon et image de partage</h2>
+      <h2 id="ds-derives">07 / 07 · Favicon, icônes de l’app et image de partage</h2>
       <div class="ds-derives">
         <figure><img src="../favicon.svg" width="32" height="32" alt="Favicon Velora, 32 pixels"><figcaption>Favicon SVG · 32&nbsp;px (et favicon.ico)</figcaption></figure>
         <figure><img src="../apple-touch-icon.png" width="90" height="90" alt="Icône Apple Velora"><figcaption>Icône Apple · 180&nbsp;px</figcaption></figure>
+        <figure><img src="../assets/img/icon-512.png" width="90" height="90" loading="lazy" alt="Icône de l’app Velora"><figcaption>Icône de l’app · 192 et 512&nbsp;px</figcaption></figure>
+        <figure><img src="../assets/img/icon-maskable-512.png" width="90" height="90" loading="lazy" alt="Icône de l’app Velora, version à découper"><figcaption>Icône «&nbsp;maskable&nbsp;» · 512&nbsp;px, logo dans les 80&nbsp;% du centre</figcaption></figure>
         <figure class="ds-og"><img src="../assets/img/og-velora.jpg" width="600" height="315" loading="lazy" alt="Image de partage Velora : logo mocha sur fond sable"><figcaption>Image de partage · 1200 × 630, fond sable, logo mocha</figcaption></figure>
       </div>'''

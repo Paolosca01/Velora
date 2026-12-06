@@ -149,3 +149,11 @@ cote = bh / 0.6
 cx, cy = bx + bw / 2, by + bh / 2
 vb = (cx - cote / 2, cy - cote / 2, cote, cote)
 ecrire("velora-icone.svg", svg(vb, symbole_g(MOCHA, TRAIT_ICONE), "Velora", fond=SABLE))
+
+# Icône « maskable » (Android découpe l'icône en cercle, carré arrondi…) : même dessin, fond sable,
+# symbole entier dans la zone sûre, le cercle central de 80 % (cadre du symbole à 52 % de la hauteur).
+bx, by, bw, bh = boite(TRAIT_ICONE)
+cote = bh / 0.52
+cx, cy = bx + bw / 2, by + bh / 2
+vb = (cx - cote / 2, cy - cote / 2, cote, cote)
+ecrire("velora-icone-maskable.svg", svg(vb, symbole_g(MOCHA, TRAIT_ICONE), "Velora", fond=SABLE))

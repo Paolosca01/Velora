@@ -55,7 +55,7 @@ def cible(page, lien):
 
 
 def main():
-    pages = sorted(p for p in RACINE.rglob("*.html") if "tools" not in p.parts and "node_modules" not in p.parts)
+    pages = sorted(p for p in RACINE.rglob("*.html") if not {"tools", "node_modules", "livraison"} & set(p.relative_to(RACINE).parts))
     cache, casses, externes = {}, [], set()
     for page in pages:
         for lien in lire(page).liens:
@@ -78,11 +78,34 @@ def main():
     for url in re.findall(r'url\("?([^")]+)"?\)', css.read_text(encoding="utf-8")):
         if not url.startswith("data:") and not (css.parent / url).resolve().exists():
             casses.append(f"assets/css/site.css → {url} (fichier absent)")
-    manifeste = RACINE / "site.webmanifest"
+    # Manifeste de l'app (icônes et raccourcis, en chemins absolus) et fichiers mis en cache par sw.js.
+    manifeste = RACINE / "manifest.webmanifest"
     if manifeste.exists():
-        for icone in json.loads(manifeste.read_text(encoding="utf-8")).get("icons", []):
-            if not (RACINE / icone["src"]).exists():
-                casses.append(f"site.webmanifest → {icone['src']} (fichier absent)")
+        m = json.loads(manifeste.read_text(encoding="utf-8"))
+        icones = list(m.get("icons", [])) + [i for r in m.get("shortcuts", []) for i in r.get("icons", [])]
+        for icone in icones:
+            if not (RACINE / icone["src"].lstrip("/")).exists():
+                casses.append(f"manifest.webmanifest → {icone['src']} (fichier absent)")
+        for r in m.get("shortcuts", []):
+            chemin, _, ancre = r["url"].lstrip("/").partition("#")
+            fichier = RACINE / (chemin or "index.html")
+            if fichier.is_dir():
+                fichier = fichier / "index.html"
+            if not fichier.exists() or (ancre and ancre not in cache.setdefault(fichier, lire(fichier).ids)):
+                casses.append(f"manifest.webmanifest → {r['url']} (page ou ancre absente)")
+    sw = RACINE / "sw.js"
+    if sw.exists():
+        bloc = re.search(r"const PAGES = \[(.*?)\];\s*const FICHIERS = \[(.*?)\];", sw.read_text(encoding="utf-8"), re.S)
+        for chemin in re.findall(r'"([^"]*)"', (bloc.group(1) + bloc.group(2)) if bloc else ""):
+            fichier = RACINE / chemin.split("?")[0]
+            if chemin in ("./", "") or fichier.is_dir():
+                fichier = fichier / "index.html"
+            if not fichier.exists():
+                casses.append(f"sw.js → {chemin} (fichier absent)")
+        versions = set(re.findall(r"\?v=(\d+)", sw.read_text(encoding="utf-8")))
+        pages_v = set(re.findall(r"\?v=(\d+)", (RACINE / "index.html").read_text(encoding="utf-8")))
+        if versions != pages_v:
+            casses.append(f"sw.js : numéro ?v= {sorted(versions)} différent de index.html {sorted(pages_v)}")
 
     print(f"{len(pages)} pages contrôlées.")
     if externes:

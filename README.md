@@ -78,6 +78,30 @@ Après la mise en ligne, déclarer `https://velora-studio.ch/sitemap.xml` dans G
 - Pour une page renommée ou supprimée, ajouter une ligne dans `_redirects`.
 - Toute autre adresse inconnue affiche `404.html` (code 404).
 
+## App installable (PWA)
+
+Le site s’installe comme une app (« Velora ») sur iPhone, Android et ordinateur, sans store : page `/app/` et lien discret « Installer l’app » dans le pied de page (masqué quand l’app est déjà installée). Aucune notification, aucune statistique, aucune donnée collectée.
+
+| Fichier | Rôle |
+| --- | --- |
+| `manifest.webmanifest` | Nom, icônes (192, 512, 512 « maskable »), couleurs sable, plein écran, raccourcis « Calculer mon prix » (`/#calculateur`) et « Demander une démo » (`/#commander`) |
+| `sw.js` | Service worker : pages en réseau d’abord puis copie en cache, sinon `offline.html` ; CSS, JS, polices et images en cache, mis à jour en arrière-plan ; caches versionnés ; jamais les envois de formulaire ni les autres sites |
+| `offline.html` | Page hors ligne (générée par `tools/pages.py`, chemins absolus) |
+| `app/` | Installer l’app : étapes iPhone et Android |
+| `assets/img/icon-maskable-512.png` | Icône découpable par Android (logo dans les 80 % du centre), produite par `tools/logo.py` et `tools/logo-png.mjs` |
+
+**Mise en ligne** : toujours préparer le dossier avec
+
+```bash
+python3 tools/preparer-netlify.py
+```
+
+puis glisser `livraison/velora-netlify/` dans Netlify → le site → **Deploys** (le `.zip` est le même dossier, à décompresser d’abord). Le script contrôle les liens et écrit dans `sw.js` un numéro de version calculé sur le contenu : l’app installée affiche alors « Nouvelle version disponible — Mettre à jour ». Dans le dépôt, `sw.js` garde `VERSION = "dev"`.
+
+Si le numéro `?v=` des CSS/JS change, le changer aussi dans la liste `FICHIERS` de `sw.js` (`tools/verifier-liens.py` le signale). Une nouvelle page principale se met en cache en l’ajoutant à `PAGES`.
+
+Tester en local (un service worker ne fonctionne pas en ouvrant le fichier par double-clic) : `python3 -m http.server 8000` dans `livraison/velora-netlify/`, puis http://localhost:8000 dans Chrome, F12 → onglet **Application** (manifeste, service worker, case **Offline** de l’onglet Réseau). Le formulaire ne s’envoie que sur Netlify.
+
 ## Vidéos d’exemple
 
 Il n’y a **pas encore de vidéo d’exemple** : le site montre les plans 3D et un emplacement « Vidéo d’exemple bientôt disponible » (accueil, section 04 et aperçu du mini-site ; mini-site d’exemple). Aucune fausse vidéo.

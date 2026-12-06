@@ -32,6 +32,8 @@ const image = (src, taille) =>
 for (const [taille, sortie] of [[180, 'apple-touch-icon.png'], [192, 'assets/img/icon-192.png'], [512, 'assets/img/icon-512.png']]) {
   await rendu(image('assets/img/logo/velora-icone.svg', taille), taille, taille, sortie);
 }
+// Icône « maskable » de l'app (Android) : symbole dans la zone sûre centrale de 80 %.
+await rendu(image('assets/img/logo/velora-icone-maskable.svg', 512), 512, 512, 'assets/img/icon-maskable-512.png');
 
 // favicon.ico : 16, 32 et 48 px (PNG dans un conteneur ICO)
 const pngs = [];

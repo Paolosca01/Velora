@@ -16,3 +16,6 @@
 /contact.php                /#commander              301
 /statistiques               /                        301
 /statistiques/*             /                        301
+
+# Ancien nom du manifeste de l'app (pages restées en cache).
+/site.webmanifest           /manifest.webmanifest    301
