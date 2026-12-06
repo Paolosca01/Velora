@@ -6,7 +6,8 @@
 2. Netlify → votre site → **Deploys** → glisser le dossier `velora-netlify` (pas le .zip) dans la zone de dépôt en bas de la page.
 3. **Forms** → **Enable form detection** (une seule fois), puis glisser **à nouveau** le même dossier : la détection ne s’applique qu’aux déploiements suivants.
 4. **Forms** → **Submission notifications** → e-mail : votre adresse de réception. Si ce n’est pas l’e-mail de votre compte Netlify, cliquez sur **Confirm** dans l’e-mail que Netlify y envoie.
-5. Envoyer une demande de test depuis le site, vérifier qu’elle arrive dans **Forms** et par e-mail (sinon, regarder dans **Spam submissions**), puis la supprimer.
+5. Envoyer une demande de test depuis le site : la page « Merci » s’affiche. Vérifier qu’elle arrive dans **Forms** et par e-mail (sinon, regarder dans **Spam submissions**), puis la supprimer.
+   - Si le site affiche « L’envoi n’a pas fonctionné… Code d’erreur : 404 » : Netlify n’a pas détecté le formulaire. Dans **Forms**, le formulaire « commande » doit figurer dans la liste ; sinon, vérifier que la détection est activée puis glisser **à nouveau** le dossier (republier un ancien déploiement ne suffit pas).
 
 Chaque mise en ligne consomme 15 crédits sur les 300 du plan Free : regrouper les modifications.
 
@@ -22,7 +23,7 @@ Chaque mise en ligne consomme 15 crédits sur les 300 du plan Free : regrouper l
 - [ ] Texte agrandi au maximum (réglage du téléphone, ou bouton « aA » de Safari) : rien ne sort de l’écran, les deux prix du calculateur s’empilent.
 - [ ] Le zoom à deux doigts fonctionne.
 - [ ] Mode Avion, puis rouvrir l’app : l’accueil et le calculateur fonctionnent ; une page jamais ouverte affiche « Vous êtes hors ligne » ; l’envoi du formulaire affiche le message hors ligne.
-- [ ] Hors mode Avion : envoyer une demande de test, elle arrive par e-mail.
+- [ ] Hors mode Avion : envoyer une demande de test : la page « Merci » s’affiche et la demande arrive par e-mail.
 
 ## 3. Android (Chrome)
 

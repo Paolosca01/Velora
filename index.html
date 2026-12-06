@@ -645,9 +645,11 @@
       <p class="texte">Envoyez-nous le lien de l’annonce ou les photos du bien. Nous vous répondons en moins de 24&nbsp;h avec le prix et le délai, puis nous commençons. Vous écrivez directement à <span class="a-valider">[PRÉNOM À COMPLÉTER]</span>, qui a fondé Velora.</p>
       <p class="commander-tel">Vous préférez appeler&nbsp;? <span class="a-valider">[TÉLÉPHONE À COMPLÉTER]</span></p>
     </div>
-    <!-- Formulaire reçu par Netlify Forms : « data-netlify » est remplacé par un champ caché form-name au déploiement.
-         Sans JavaScript, Netlify affiche ensuite la page /merci/. Anti-spam : champ piège « site_web » + filtre Akismet de Netlify. -->
+    <!-- Formulaire reçu par Netlify Forms (détecté au déploiement grâce à data-netlify et au nom « commande »).
+         Le champ caché form-name porte le même nom : Netlify l'exige dans chaque envoi fait en JavaScript.
+         Après l'envoi, la page /merci/ s'affiche (avec ou sans JavaScript). Anti-spam : champ piège « site_web » + filtre Akismet de Netlify. -->
     <form class="formulaire col-form" name="commande" action="/merci/" method="post" data-netlify="true" netlify-honeypot="site_web" data-formulaire>
+      <input type="hidden" name="form-name" value="commande">
       <div class="champ">
         <label for="f-nom">Nom et prénom</label>
         <input id="f-nom" name="nom" type="text" autocomplete="name" required minlength="2" maxlength="120" aria-describedby="f-nom-erreur">

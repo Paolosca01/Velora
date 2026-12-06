@@ -17,6 +17,7 @@
       envoi: "Envoi en cours…",
       ok: "Merci, votre demande est bien arrivée. Nous vous répondons en moins de 24 h.",
       erreur: "L’envoi n’a pas fonctionné. Réessayez, ou écrivez-nous à contact@velora-studio.ch.",
+      erreurCode: "Code d’erreur : ",
       horsLigne: "Vous êtes hors ligne : votre demande n’a pas pu être envoyée. Réessayez une fois connecté.",
       majTexte: "Nouvelle version disponible",
       majBouton: "Mettre à jour",
@@ -411,8 +412,13 @@
         else statut.appendChild(document.createTextNode(m));
       });
     }
-    // Envoi à Netlify Forms (données encodées comme un formulaire classique, pas en JSON).
-    // Hors ligne : message clair, rien n'est perdu (les champs restent remplis).
+    // Envoi à Netlify Forms, comme dans sa documentation : POST sur « / », données encodées comme un formulaire
+    // classique (pas en JSON), avec form-name. Le service worker laisse passer tous les envois (voir sw.js).
+    // Netlify accepte la demande en répondant 200, ou par une redirection vers la page de remerciement :
+    // cette redirection n'est pas suivie (redirect: "manual"), car elle peut pointer vers une autre adresse
+    // du site (domaine principal) que le navigateur refuserait ; on ouvre nous-mêmes la page /merci/.
+    // Refus de Netlify (formulaire non détecté : 404…) : message d'erreur avec le code, les champs restent remplis.
+    // Hors ligne : message clair, rien n'est perdu.
     form.addEventListener("submit", function (e) {
       e.preventDefault();
       if (!valider()) return;
@@ -424,13 +430,15 @@
       fetch("/", {
         method: "POST",
         headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: donnees.toString()
+        body: donnees.toString(),
+        redirect: "manual"
       }).then(function (r) {
-        if (r.ok) {
+        if (r.ok || r.type === "opaqueredirect") {
           afficher("ok", t("ok"));
           form.reset();
+          window.location.assign(form.getAttribute("action") || "/merci/");
         } else {
-          afficher("erreur", t("erreur"));
+          afficher("erreur", t("erreur") + " " + t("erreurCode") + r.status + ".");
         }
       }).catch(function () {
         afficher("erreur", navigator.onLine === false ? t("horsLigne") : t("erreur"));
