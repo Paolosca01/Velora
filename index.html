@@ -604,7 +604,9 @@
       <p class="texte">Envoyez-nous le lien de l’annonce ou les photos du bien. Nous vous répondons en moins de 24&nbsp;h avec le prix et le délai, puis nous commençons. Vous écrivez directement à <span class="a-valider">[PRÉNOM À COMPLÉTER]</span>, qui a fondé Velora.</p>
       <p class="commander-tel">Vous préférez appeler&nbsp;? <span class="a-valider">[TÉLÉPHONE À COMPLÉTER]</span></p>
     </div>
-    <form class="formulaire col-form" action="contact.php" method="post" data-formulaire>
+    <!-- Formulaire reçu par Netlify Forms : « data-netlify » est remplacé par un champ caché form-name au déploiement.
+         Sans JavaScript, Netlify affiche ensuite la page /merci/. Anti-spam : champ piège « site_web » + filtre Akismet de Netlify. -->
+    <form class="formulaire col-form" name="commande" action="/merci/" method="post" data-netlify="true" netlify-honeypot="site_web" data-formulaire>
       <div class="champ">
         <label for="f-nom">Nom et prénom</label>
         <input id="f-nom" name="nom" type="text" autocomplete="name" required minlength="2" maxlength="120" aria-describedby="f-nom-erreur">
@@ -640,11 +642,11 @@
         <textarea id="f-message" name="message" rows="5" maxlength="4000" aria-describedby="f-message-aide"></textarea>
         <p class="champ-aide" id="f-message-aide">Nombre de pièces et de niveaux, Express ou non&nbsp;: tout ce qui nous aide à confirmer le prix.</p>
       </div>
+      <input type="hidden" name="subject" data-remove-prefix value="Demande Velora (%{submissionId})">
       <div class="champ-piege" aria-hidden="true">
         <label for="f-site">Laissez ce champ vide</label>
         <input id="f-site" name="site_web" type="text" tabindex="-1" autocomplete="off">
       </div>
-      <input type="hidden" name="t" value="" data-horodatage>
       <div class="champ-large formulaire-envoi">
         <button class="btn btn-plein" type="submit">Envoyer ma demande</button>
         <p class="formulaire-mention">Vos données servent uniquement à répondre à votre demande. Voir la <a href="confidentialite/">politique de confidentialité</a> et les <a href="conditions-generales/">conditions générales</a>.</p>

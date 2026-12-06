@@ -16,13 +16,11 @@
       envoi: "Envoi en cours…",
       ok: "Merci, votre demande est bien arrivée. Nous vous répondons en moins de 24 h.",
       erreur: ["L’envoi n’a pas fonctionné. Réessayez, ou écrivez-nous à ", "[E-MAIL À COMPLÉTER]", "."],
-      limite: ["Plusieurs demandes sont déjà parties depuis cette connexion. Réessayez dans une heure, ou écrivez-nous à ", "[E-MAIL À COMPLÉTER]", "."],
+      horsLigne: "Vous êtes hors ligne : votre demande n’a pas pu être envoyée. Réessayez une fois connecté.",
       demoContact: "Exemple : sur un vrai mini-site, ce bouton joint directement le courtier.",
       fermerImage: "Fermer",
       precedente: "Image précédente",
       suivante: "Image suivante",
-      statsExclure: "Ne plus compter mes visites sur cet appareil",
-      statsInclure: "Compter à nouveau mes visites sur cet appareil",
       calcPlus10: "Plus de 10",
       calcPlus4: "Plus de 4",
       calcBase: "{formule} : jusqu’à {pieces} pièces, {niveaux} {niveauxMot}, {photos} photos",
@@ -89,39 +87,6 @@
   function t(cle) {
     var l = TEXTES[langue] || {};
     return l[cle] !== undefined ? l[cle] : TEXTES.fr[cle];
-  }
-
-  /* ---------- Statistiques de visite : sans cookie, sans identifiant, sans service tiers ----------
-     Envoie à stats.php la page vue, le nom du site d'origine et le type d'écran. Rien n'est envoyé
-     si le navigateur demande à ne pas être suivi (Do Not Track, Global Privacy Control),
-     ni sur l'appareil du propriétaire s'il l'a exclu depuis le tableau de bord. */
-  var scriptSite = document.currentScript;
-  var racineSite = null;
-  try { racineSite = scriptSite ? new URL("../../", scriptSite.src) : null; } catch (e) { racineSite = null; }
-  var cleExclusion = "velora-sans-statistiques";
-  function statsExclues() {
-    try { if (window.localStorage.getItem(cleExclusion) === "1") return true; } catch (e) { /* stockage indisponible */ }
-    return navigator.doNotTrack === "1" || window.doNotTrack === "1" || navigator.globalPrivacyControl === true;
-  }
-  function mesurer(evenement) {
-    if (!racineSite || !/^https?:$/.test(location.protocol) || statsExclues()) return;
-    var chemin = location.pathname;
-    if (chemin.indexOf(racineSite.pathname) === 0) chemin = "/" + chemin.slice(racineSite.pathname.length);
-    var origine = "";
-    try { if (document.referrer) { var r = new URL(document.referrer); if (r.host !== location.host) origine = r.hostname; } } catch (e) { origine = ""; }
-    var largeur = window.innerWidth;
-    var donnees = JSON.stringify({
-      p: chemin,
-      r: origine,
-      n: document.referrer && origine === "" ? 0 : 1,
-      e: evenement || "",
-      l: largeur < 760 ? "m" : (largeur < 1100 ? "t" : "d")
-    });
-    var url = new URL("stats.php", racineSite).href;
-    try {
-      if (navigator.sendBeacon && navigator.sendBeacon(url, new Blob([donnees], { type: "text/plain" }))) return;
-      fetch(url, { method: "POST", body: donnees, keepalive: true, headers: { "Content-Type": "text/plain" } }).catch(function () {});
-    } catch (e) { /* la mesure ne doit jamais gêner la visite */ }
   }
 
   var mouvementReduit = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -380,8 +345,6 @@
   var form = document.querySelector("[data-formulaire]");
   if (form) {
     form.noValidate = true; // la validation native reste active si ce script ne se charge pas
-    var horodatage = form.querySelector("[data-horodatage]");
-    if (horodatage) horodatage.value = String(Date.now());
     var statut = form.querySelector("[data-statut]");
     var bouton = form.querySelector('button[type="submit"]');
     var reEmail = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -422,30 +385,29 @@
         else statut.appendChild(document.createTextNode(m));
       });
     }
+    // Envoi à Netlify Forms (données encodées comme un formulaire classique, pas en JSON).
+    // Hors ligne : message clair, rien n'est perdu (les champs restent remplis).
     form.addEventListener("submit", function (e) {
       e.preventDefault();
       if (!valider()) return;
+      if (navigator.onLine === false) { afficher("erreur", t("horsLigne")); statut.focus(); return; }
       bouton.disabled = true;
       afficher("", t("envoi"));
-      fetch(form.action, {
+      var donnees = new URLSearchParams(new FormData(form));
+      donnees.set("form-name", form.getAttribute("name"));
+      fetch("/", {
         method: "POST",
-        body: new FormData(form),
-        headers: { "Accept": "application/json" }
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: donnees.toString()
       }).then(function (r) {
-        return r.json().catch(function () { return { ok: false }; }).then(function (data) {
-          return { ok: r.ok && data.ok, statut: r.status };
-        });
-      }).then(function (reponse) {
-        if (reponse.ok) {
+        if (r.ok) {
           afficher("ok", t("ok"));
-          mesurer("demande");
           form.reset();
-          if (horodatage) horodatage.value = String(Date.now());
         } else {
-          afficher("erreur", reponse.statut === 429 ? t("limite") : t("erreur"));
+          afficher("erreur", t("erreur"));
         }
       }).catch(function () {
-        afficher("erreur", t("erreur"));
+        afficher("erreur", navigator.onLine === false ? t("horsLigne") : t("erreur"));
       }).then(function () {
         bouton.disabled = false;
         statut.focus();
@@ -505,30 +467,6 @@
 
   /* ---------- Mention TVA sous les prix (vide tant que l'assujettissement n'est pas confirmé) ---------- */
   document.querySelectorAll("[data-mention-tva]").forEach(function (el) { el.textContent = TARIFS.mentionTVA; });
-
-  /* ---------- Statistiques : page vue, page introuvable, clics sur « Commander » ---------- */
-  mesurer(document.body.hasAttribute("data-page-introuvable") ? "404" : "");
-  document.addEventListener("click", function (e) {
-    var lien = e.target.closest ? e.target.closest('a[href$="#commander"]') : null;
-    if (lien) mesurer("clic-commander");
-  });
-  var boutonExclusion = document.querySelector("[data-stats-exclusion]");
-  if (boutonExclusion) {
-    var majExclusion = function () {
-      var exclu = false;
-      try { exclu = window.localStorage.getItem(cleExclusion) === "1"; } catch (e) { exclu = false; }
-      boutonExclusion.textContent = exclu ? t("statsInclure") : t("statsExclure");
-      boutonExclusion.setAttribute("aria-pressed", String(exclu));
-    };
-    boutonExclusion.addEventListener("click", function () {
-      try {
-        if (window.localStorage.getItem(cleExclusion) === "1") window.localStorage.removeItem(cleExclusion);
-        else window.localStorage.setItem(cleExclusion, "1");
-      } catch (e) { /* stockage indisponible */ }
-      majExclusion();
-    });
-    majExclusion();
-  }
 
   /* ---------- Mini-site : boutons de contact de démonstration ---------- */
   var noteContact = document.querySelector("[data-contact-note]");

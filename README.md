@@ -1,6 +1,6 @@
 # Velora — site vitrine
 
-Site statique (HTML, CSS, JavaScript, sans framework ni service tiers) de Velora, petite entreprise basée à Lausanne : vidéo de visite et plans 3D réalisés à partir des photos existantes d’un bien, en Suisse romande.
+Site statique (HTML, CSS, JavaScript, sans framework), hébergé sur Netlify, de Velora, petite entreprise basée à Lausanne : vidéo de visite et plans 3D réalisés à partir des photos existantes d’un bien, en Suisse romande.
 
 Identité visuelle (décembre 2026) : 3 couleurs (sable, mocha, terre cuite), 3 polices (Anton, Herr Von Muellerhoff, Archivo), mise en page éditoriale. Tout est décrit sur la page `/design-system/` (non indexée) ; les valeurs sont dans `assets/css/tokens.css`. **Aucune autre couleur que les 3 variables ne doit apparaître dans les feuilles de style.**
 
@@ -11,12 +11,9 @@ Identité visuelle (décembre 2026) : 3 couleurs (sable, mocha, terre cuite), 3 
 | `index.html` | Page d’accueil (sections 01 à 11 et pied de page) |
 | `exemple-de-bien/` | Exemple de mini-site (bien fictif, non indexé) |
 | `mentions-legales/`, `confidentialite/`, `conditions-generales/` | Pages légales et conditions générales (CGU/CGV) |
-| `merci/` | Confirmation du formulaire quand JavaScript est désactivé |
+| `merci/` | Page de confirmation affichée par Netlify après l’envoi du formulaire sans JavaScript |
 | `design-system/` | Design system : couleurs et contrastes, polices, espacements, boutons, logo (non indexé) |
 | `404.html` | Page introuvable (liens en chemins absolus `/…`) |
-| `contact.php` | Réception du formulaire, envoi par e-mail (PHP), protection anti-spam |
-| `stats.php`, `statistiques/` | Statistiques de visite sans cookie et tableau de bord privé (PHP) |
-| `donnees/` | Créé automatiquement par le serveur (statistiques, limite d’envois). Jamais dans Git, jamais public |
 | `sitemap.xml`, `robots.txt` | Pour les moteurs de recherche (générés par `tools/domaine.py`) |
 | `favicon.svg`, `favicon.ico`, `apple-touch-icon.png`, `site.webmanifest`, `assets/img/icon-*.png` | Icônes du site |
 | `assets/img/logo/` | Logo en SVG : symbole, horizontal, vertical ; mocha et sable ; versions « petit » au trait renforcé |
@@ -24,19 +21,12 @@ Identité visuelle (décembre 2026) : 3 couleurs (sable, mocha, terre cuite), 3 
 | `assets/css/site.css`, `assets/js/site.js` | Style et comportements (calculateur de prix compris) |
 | `assets/fonts/` | Anton, Archivo et Herr Von Muellerhoff, hébergées sur le site (licences OFL incluses) |
 | `assets/img/` | Images (AVIF + WebP), cartes (SVG), image de partage |
-| `.htaccess` | HTTPS obligatoire, adresse sans `www`, redirections, en-têtes de sécurité (CSP, HSTS), cache, fichiers protégés (Apache / Infomaniak) |
+| `_headers`, `_redirects` | Netlify : en-têtes de sécurité (CSP, HSTS…) et redirections (`/cgu`, `/contact`…) |
 | `tools/` | Scripts de génération et fichiers sources. **Ne pas mettre en ligne.** |
 
 ## Voir le site en local
 
-Ouvrir `index.html` dans un navigateur suffit (tous les chemins sont relatifs, sauf `404.html`).
-Pour tester aussi le formulaire :
-
-```bash
-php -S localhost:8000
-```
-
-puis ouvrir http://localhost:8000. Les statistiques ne sont pas enregistrées depuis un fichier ouvert directement (`file:`).
+Ouvrir `index.html` dans un navigateur suffit pour voir les pages (tous les chemins sont relatifs, sauf `404.html`). Le formulaire, lui, ne fonctionne qu’une fois en ligne sur Netlify.
 
 Avant chaque mise en ligne, contrôler les liens internes (pages, ancres, images, vidéos, polices) :
 
@@ -49,38 +39,27 @@ python3 tools/verifier-liens.py
 1. **Remplacer les valeurs à compléter.** Elles sont encadrées en pointillés sur le site (classe `a-valider`). Pour les retrouver :
 
    ```bash
-   grep -rn "À COMPLÉTER\|À CONFIRMER" --include=*.html --include=*.js --include=*.php --include=*.py .
+   grep -rn "À COMPLÉTER\|À CONFIRMER" --include=*.html --include=*.js --include=*.py .
    ```
 
    Les pages légales se modifient dans `tools/pages.py` (puis relancer `tools/pages.py` et `tools/domaine.py`), pas dans les fichiers HTML produits.
-2. **Comptes à créer** (aucun mot de passe ne doit être écrit dans le code ni envoyé par message) :
-   - un hébergement PHP avec le domaine `velora-studio.ch` et le certificat SSL (ex. Infomaniak) ;
-   - deux adresses e-mail chez cet hébergeur : celle qui reçoit les demandes, et une adresse d’envoi du domaine (ex. `site@velora-studio.ch`), à recopier dans `contact.php` ;
-   - un mot de passe pour le tableau de bord des statistiques, dont vous collez seulement l’empreinte (étape 4).
-3. **Configurer `contact.php`** : renseigner `VELORA_DESTINATAIRE` et `VELORA_EXPEDITEUR`. Tant qu’elles contiennent « À COMPLÉTER », le formulaire affiche un message d’erreur.
-4. **Mot de passe des statistiques** : choisir un mot de passe, calculer son empreinte sur votre ordinateur et la coller dans `STATS_MOT_DE_PASSE_HASH`, en haut de `statistiques/index.php`. Le mot de passe lui-même n’est écrit nulle part.
-
-   ```bash
-   php -r 'echo password_hash(readline("Mot de passe : "), PASSWORD_DEFAULT), "\n";'
-   ```
-
-   Identifiant : `velora`. Tant que l’empreinte est vide, le tableau de bord reste fermé.
-5. **Prix en euros et TVA** : dans `assets/js/site.js`, objet `TARIFS` en haut du fichier. Remplacer `EUR: null` par les montants fixes en euros : le choix CHF / EUR apparaît alors dans le calculateur. Pour la TVA, mettre par exemple `mentionTVA: "TVA incluse"` : la mention s’affiche sous les prix.
-6. **Points juridiques sensibles** (pas de relecture par un juriste pour l’instant) : transfert des photos à Higgsfield (États-Unis, Kazakhstan) et garanties à confirmer ; usage possible des photos pour entraîner leurs modèles ; conditions de cession des droits ; conditions d’annulation ; assujettissement à la TVA ; moment et délai de paiement ; services de paiement réellement utilisés.
+2. **Formulaire (Netlify Forms)** : dans Netlify, ouvrir le site, puis **Forms** → **Enable form detection** (une seule fois), et redéployer. Ensuite **Forms** → **Submission notifications** → e-mail : indiquer l’adresse qui reçoit les demandes (si ce n’est pas celle du compte Netlify, confirmer l’e-mail que Netlify y envoie). Les messages sont aussi visibles dans **Forms**. Les supprimer chez Netlify après 12 mois sans suite (durée annoncée dans la politique de confidentialité).
+3. **Prix en euros et TVA** : dans `assets/js/site.js`, objet `TARIFS` en haut du fichier. Remplacer `EUR: null` par les montants fixes en euros : le choix CHF / EUR apparaît alors dans le calculateur. Pour la TVA, mettre par exemple `mentionTVA: "TVA incluse"` : la mention s’affiche sous les prix.
+4. **Points juridiques sensibles** (pas de relecture par un juriste pour l’instant) : transfert des photos à Higgsfield (États-Unis, Kazakhstan) et garanties à confirmer ; usage possible des photos pour entraîner leurs modèles ; conditions de cession des droits ; conditions d’annulation ; assujettissement à la TVA ; moment et délai de paiement ; services de paiement réellement utilisés.
 
 ## Tarifs
 
 Essentiel CHF 50.– (jusqu’à 3 pièces, 1 niveau, 15 photos, 1 série de retouches) ; Complet CHF 200.– (jusqu’à 5 pièces, 2 niveaux, 30 photos, 2 séries). Suppléments : + CHF 10.– par pièce (+ 5.– par demi-pièce), + CHF 20.– par niveau, Express + CHF 20.–. Au-delà de 10 pièces, 4 niveaux ou des photos comprises : sur devis.
-En cas de changement, modifier : le tableau et la liste des suppléments de `index.html` (section 07), l’objet `TARIFS` de `assets/js/site.js`, les conditions générales dans `tools/pages.py`, `FORMULES` dans `contact.php` et les offres des données structurées (JSON-LD) de `index.html`.
+En cas de changement, modifier : le tableau et la liste des suppléments de `index.html` (section 07), l’objet `TARIFS` de `assets/js/site.js`, les conditions générales dans `tools/pages.py`, les choix « Formule souhaitée » du formulaire et les offres des données structurées (JSON-LD) de `index.html`.
 
 ## Mise en ligne
 
-**Infomaniak (recommandé, PHP disponible)** : envoyer à la racine du site tout le contenu du dépôt **sauf** `tools/`, `README.md`, `.git/` et `.gitignore`. Le fichier `.htaccess` doit être envoyé (fichier caché). Activer le certificat SSL (Let’s Encrypt, gratuit) dans la console Infomaniak **avant** d’envoyer `.htaccess` : il impose le HTTPS.
-Lors des mises à jour suivantes, ne pas écraser ni supprimer le dossier `donnees/` sur le serveur (statistiques et limite d’envois).
+Hébergement : **Netlify**, mise en ligne par glisser-déposer (Netlify → le site → **Deploys** → zone de dépôt). Ne déposer que le dossier préparé par `python3 tools/preparer-netlify.py` (voir « App installable »), jamais la racine du dépôt (`tools/`, `README.md`…).
+Le domaine `velora-studio.ch` est acheté chez Infomaniak et relié à Netlify ; les e-mails restent chez Infomaniak.
 
-**Netlify ou Vercel** : le site s’affiche, mais `contact.php` et les statistiques ne fonctionnent pas (pas de PHP) et `.htaccess` est ignoré. Il faudra un autre moyen de recevoir le formulaire et recopier les en-têtes de sécurité dans la configuration de l’hébergeur.
+Formules Netlify à crédits (comptes créés depuis le 4 septembre 2025) : le formulaire est gratuit et illimité, mais chaque mise en ligne en production consomme 15 crédits sur les 300 du plan Free (et la bande passante 20 crédits par Go). Regrouper les modifications avant de redéployer. Sur un ancien plan Free/Starter : 100 envois de formulaire par mois.
 
-Après chaque modification de `tokens.css`, `site.css` ou `site.js`, augmenter le numéro `?v=4` dans toutes les pages, `tools/pages.py` et `statistiques/index.php` compris (cache navigateur d’un an).
+Après chaque modification de `tokens.css`, `site.css` ou `site.js`, augmenter le numéro `?v=5` dans toutes les pages, `tools/pages.py` et `sw.js` compris.
 
 ### Domaine
 
@@ -94,10 +73,10 @@ Après la mise en ligne, déclarer `https://velora-studio.ch/sitemap.xml` dans G
 
 ### Redirections et liens cassés
 
-- `http://` et `www.` mènent à `https://velora-studio.ch` ; `/index.html` mène à `/`.
+- HTTPS et domaine principal (avec ou sans `www`) : réglés dans Netlify (**Domain management**).
 - Adresses courtes déjà prévues : `/cgu`, `/cgv`, `/conditions` → Conditions générales ; `/contact`, `/commander` → formulaire ; `/confidentialite.html` etc. → page correspondante.
-- Pour une page renommée ou supprimée, ajouter une ligne dans `.htaccess` (modèle en commentaire).
-- Toute autre adresse inconnue affiche `404.html` (code 404). Les adresses introuvables demandées par les visiteurs apparaissent dans le tableau de bord des statistiques, rubrique « Pages introuvables ».
+- Pour une page renommée ou supprimée, ajouter une ligne dans `_redirects`.
+- Toute autre adresse inconnue affiche `404.html` (code 404).
 
 ## Vidéos d’exemple
 
@@ -134,17 +113,13 @@ Les vidéos ne démarrent qu’une fois visibles à l’écran. Elles sont muett
 
 ## Respect de la vie privée
 
-Aucun cookie, aucune police ni script externe, et le calculateur de prix fonctionne entièrement dans le navigateur : **aucun bandeau de consentement n’est donc nécessaire**. La politique de sécurité (CSP) de `.htaccess` bloque tout contenu tiers, sauf un éventuel lecteur `youtube-nocookie.com`, prévu pour être chargé uniquement au clic. Ajouter un outil tiers (Google Analytics, pixel publicitaire, carte Google, vidéo YouTube intégrée d’office…) obligerait à ajouter un bandeau de consentement et à mettre à jour la politique de confidentialité.
+Aucun cookie, aucune police ni script externe, et le calculateur de prix fonctionne entièrement dans le navigateur : **aucun bandeau de consentement n’est donc nécessaire**. La politique de sécurité (CSP) de `_headers` bloque tout contenu tiers, sauf un éventuel lecteur `youtube-nocookie.com`, prévu pour être chargé uniquement au clic. Ajouter un outil tiers (Google Analytics, pixel publicitaire, carte Google, vidéo YouTube intégrée d’office…) obligerait à ajouter un bandeau de consentement et à mettre à jour la politique de confidentialité.
 
-### Statistiques de visite
-
-`assets/js/site.js` envoie à `stats.php`, à chaque page vue : le chemin de la page, le nom du site d’origine (ex. `google.com`), si c’est une arrivée depuis l’extérieur, le type d’écran (mobile, tablette, ordinateur) et trois événements (`clic-commander`, `demande`, `404`). `stats.php` n’enregistre que des **totaux par jour** dans `donnees/statistiques/AAAA-MM.json`, gardés 24 mois puis supprimés automatiquement : ni adresse IP, ni identifiant, ni cookie. Les robots et les navigateurs qui demandent à ne pas être suivis (Do Not Track, Global Privacy Control) ne sont pas comptés.
-
-Tableau de bord : `https://velora-studio.ch/statistiques/` (mot de passe, voir « Avant la mise en ligne »). Le bouton « Ne plus compter mes visites sur cet appareil » exclut vos propres appareils.
+Le site ne mesure pas son audience (les anciennes statistiques en PHP ont été retirées avec le passage à Netlify).
 
 ### Anti-spam du formulaire
 
-Sans captcha ni service tiers : champ piège invisible (`site_web`), envoi refusé en moins de 3 secondes, message ignoré s’il contient plus de 6 liens, et au plus 5 demandes par heure et par connexion (40 au total). L’adresse IP n’est jamais stockée : seulement une empreinte chiffrée avec une clé propre au site, effacée après une heure. Réglages en haut de `contact.php`.
+Sans captcha : champ piège invisible (`site_web`, attribut `netlify-honeypot`) et filtre Akismet de Netlify. Les messages classés comme spam sont dans Netlify → **Forms** → **Spam submissions**.
 
 ## Version allemande
 

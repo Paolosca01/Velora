@@ -1,0 +1,18 @@
+# Velora — redirections pour Netlify (remplace celles de l'ancien .htaccess).
+# Une ligne par adresse : ancienne adresse, nouvelle adresse, code. Les autres adresses inconnues affichent 404.html.
+
+/cgu                        /conditions-generales/   301
+/cgv                        /conditions-generales/   301
+/conditions                 /conditions-generales/   301
+/contact                    /#commander              301
+/commander                  /#commander              301
+/confidentialite.html       /confidentialite/        301
+/mentions-legales.html      /mentions-legales/       301
+/conditions-generales.html  /conditions-generales/   301
+/merci.html                 /merci/                  301
+/exemple-de-bien.html       /exemple-de-bien/        301
+
+# Anciennes pages en PHP (hébergement Apache), retirées avec le passage à Netlify.
+/contact.php                /#commander              301
+/statistiques               /                        301
+/statistiques/*             /                        301

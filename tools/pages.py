@@ -113,7 +113,7 @@ mentions = '      <h1>Mentions légales</h1>\n' + sections([
     ("Éditeur", f'Velora, {av("[FORME JURIDIQUE À COMPLÉTER : raison individuelle ou Sàrl]")}, {av("[PRÉNOM NOM À COMPLÉTER]")}, {av("[ADRESSE À COMPLÉTER]")}, Lausanne, Suisse.'),
     ("Contact", f'{av("[E-MAIL À COMPLÉTER]")} · {av("[TÉLÉPHONE À COMPLÉTER]")}'),
     ("IDE et TVA", f'{av("[N° IDE À COMPLÉTER]")} · {av("[TVA : ASSUJETTISSEMENT À CONFIRMER]")}'),
-    ("Hébergeur", av("[HÉBERGEUR À COMPLÉTER : nom, adresse, pays]")),
+    ("Hébergeur", "Netlify, Inc., 101 2nd Street, San Francisco, CA 94105, États-Unis."),
     ("Visuels", "Les visuels marqués « Exemple » sont des réalisations de démonstration, pas des projets clients. Les vidéos d’exemple seront ajoutées dès qu’elles existeront."),
     ("Plateformes citées", "ImmoScout24, Homegate, Google, Airbnb, Booking, Instagram, TikTok et YouTube sont des marques de leurs propriétaires. Velora n’est lié à aucune de ces plateformes. Leurs règles peuvent changer sans préavis."),
     ("Crédits", 'Cartes © les contributeurs d’<a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>. Fond de carte de la Suisse romande © OFS, swisstopo. Polices Anton, Archivo et Herr Von Muellerhoff, licence SIL Open Font License.'),
@@ -124,32 +124,40 @@ mentions = '      <h1>Mentions légales</h1>\n' + sections([
 # https://higgsfield.ai/privacy-policy : société américaine (San Francisco), traitement aux États-Unis,
 # site au Kazakhstan, prestataires dans le monde ; garanties citées : EU-U.S. DPF, extension UK, clauses types ;
 # entrées et résultats utilisables pour entraîner ses modèles ; contenus supprimés gardés jusqu'à 30 jours.
+# Hébergement et formulaire : documents de Netlify consultés le 6.12.2026 — politique de confidentialité
+# (version du 4.11.2026, https://www.netlify.com/privacy/ : Netlify, Inc., 101 2nd Street, San Francisco ; §13 certifiée
+# EU-U.S. DPF et Swiss-U.S. DPF), contrat de traitement (DPA, version du 13.11.2026, §14.2 : transferts depuis la Suisse
+# sur la base du Swiss-U.S. DPF), liste des sous-traitants (https://www.netlify.com/trust-center/ : Amazon Web Services,
+# hébergement et stockage, US ; Automattic, Inc. (Akismet), filtrage du spam des formulaires, US) et documentation
+# Netlify Forms (https://docs.netlify.com/manage/forms/ : filtre Akismet, messages gardés jusqu'à leur suppression).
+# Messagerie : Infomaniak Network SA, Rue Eugène-Marziano 25, 1227 Les Acacias (GE) (mentions légales d'Infomaniak).
 confidentialite = '      <h1>Politique de confidentialité</h1>\n      <p>Cette politique suit la loi fédérale sur la protection des données (nLPD).</p>\n' + sections([
     ("Responsable", f'Velora, {av("[PRÉNOM NOM À COMPLÉTER]")}, {av("[ADRESSE À COMPLÉTER]")}, Lausanne, {av("[E-MAIL À COMPLÉTER]")}.'),
-    ("Données collectées", "Celles du formulaire (nom, agence, e-mail, téléphone, lien, message)&nbsp;; pour une commande, les photos du bien, son adresse et les données de facturation&nbsp;; les journaux techniques de l’hébergeur (adresse IP, date, page consultée)&nbsp;; des statistiques de visite anonymes, décrites ci-dessous."),
-    ("Utilisation", "Répondre à votre demande, réaliser et livrer la commande, facturer, et savoir quelles pages sont lues pour améliorer le site. Rien d’autre, et aucune revente."),
+    ("Données collectées", "Celles du formulaire (nom, agence, e-mail, téléphone, lien, message)&nbsp;; pour une commande, les photos du bien, son adresse et les données de facturation&nbsp;; les journaux techniques de l’hébergeur (adresse IP, date, page consultée). Le site ne mesure pas son audience&nbsp;: aucun outil de statistiques, ni chez nous, ni chez un tiers."),
+    ("Utilisation", "Répondre à votre demande, réaliser et livrer la commande, facturer. Rien d’autre, et aucune revente."),
+    ("Formulaire et hébergement du site&nbsp;: Netlify", [
+        "Ce site est hébergé par Netlify (Netlify, Inc., 101 2nd Street, San Francisco, CA 94105, États-Unis). Les messages envoyés avec le formulaire sont reçus et stockés par Netlify, puis nous sont transmis par e-mail. Netlify les garde jusqu’à ce que nous les supprimions.",
+        "Netlify stocke ces données aux États-Unis, chez son prestataire d’hébergement Amazon Web Services. Pour écarter les envois abusifs, chaque message est analysé par le filtre anti-spam Akismet (Automattic, Inc., États-Unis), un prestataire de Netlify.",
+        "Vos données quittent donc la Suisse. Netlify, Inc. est certifiée selon le Swiss-U.S. Data Privacy Framework (sa politique de confidentialité du 4 novembre 2026 et son contrat de traitement des données du 13 novembre 2026)&nbsp;: la Suisse reconnaît un niveau de protection adéquat aux entreprises américaines certifiées selon ce cadre.",
+    ]),
     ("Outil d’intelligence artificielle et transfert hors de Suisse", [
         "Pour créer la vidéo, nous envoyons les photos du bien à Higgsfield (Higgsfield Inc., San Francisco, États-Unis). Nous n’y joignons ni votre nom, ni vos coordonnées, ni l’adresse exacte du bien.",
         "Selon sa politique de confidentialité (version du 31 octobre 2026), Higgsfield traite les données aux États-Unis, dispose d’un site au Kazakhstan et fait appel à des prestataires dans le monde entier. Vos photos quittent donc la Suisse. Pour les États-Unis, la Suisse ne reconnaît un niveau de protection adéquat qu’aux entreprises certifiées selon le Swiss-U.S. Data Privacy Framework&nbsp;; la politique de Higgsfield cite le cadre européen et britannique, pas le cadre suisse. Le Kazakhstan ne figure pas parmi les pays reconnus par la Suisse.",
         f'Garanties appliquées&nbsp;: {av("[À CONFIRMER : clauses contractuelles types reconnues par le PFPDT, ou votre consentement exprès à la commande]")}.',
         f'Higgsfield indique pouvoir utiliser les contenus reçus et produits pour entraîner et améliorer ses modèles d’IA, et garder jusqu’à 30 jours (plus ses sauvegardes) les contenus supprimés. {av("[À CONFIRMER : possibilité de désactiver cet usage avec l’offre utilisée]")}',
     ]),
-    ("Statistiques de visite", [
-        "Nous comptons les visites avec un outil installé sur notre propre serveur, sans cookie et sans service tiers. Pour chaque jour, il enregistre seulement des totaux&nbsp;: les pages vues, le nom du site d’où vient le visiteur (par exemple google.com, sans l’adresse de la page), le type d’écran (mobile, tablette ou ordinateur), les clics sur «&nbsp;Commander&nbsp;» et l’envoi du formulaire.",
-        "Aucune adresse IP, aucun identifiant et aucun profil ne sont enregistrés&nbsp;: il est impossible de savoir qui a vu quoi. Si votre navigateur envoie le signal «&nbsp;Do Not Track&nbsp;» ou «&nbsp;Global Privacy Control&nbsp;», rien n’est compté.",
-    ]),
     ("Cookies", "Aucun cookie, ni de suivi, ni publicitaire, ni de mesure d’audience. C’est pourquoi le site n’affiche pas de bandeau de consentement. Le calculateur de prix fonctionne entièrement dans votre navigateur&nbsp;: rien n’est envoyé ni enregistré. Une vidéo YouTube ne se charge que si vous cliquez dessus, depuis youtube-nocookie.com. Google reçoit alors des données de connexion."),
-    ("Protection contre les envois abusifs", "Pour limiter le nombre de demandes envoyées depuis une même connexion, le formulaire garde pendant une heure une empreinte chiffrée et irréversible de l’adresse IP. Elle est ensuite effacée."),
+    ("Protection contre les envois abusifs", "Le formulaire contient un champ invisible qui piège les robots, et Netlify filtre les messages avec Akismet (voir plus haut). Il n’y a ni captcha, ni cookie."),
     ("Destinataires", [
-        f'L’hébergeur du site et de la messagerie&nbsp;: {av("[HÉBERGEUR À COMPLÉTER : nom et pays]")}.',
+        "L’hébergeur du site et du formulaire&nbsp;: Netlify, Inc., États-Unis (voir plus haut), avec son prestataire anti-spam Akismet.",
+        "Notre messagerie&nbsp;: Infomaniak Network SA, Les Acacias (Genève), Suisse. Elle reçoit vos e-mails et la copie des messages du formulaire.",
         "Higgsfield, pour la création des vidéos (voir plus haut).",
         f'Pour le paiement, uniquement le service que vous choisissez&nbsp;: {av("[SERVICES DE PAIEMENT RÉELLEMENT UTILISÉS À CONFIRMER : par ex. TWINT, Revolut, banque, PayPal, prestataire du lien de paiement par carte]")}. Aucun paiement ne se fait sur ce site.',
     ]),
     ("Conservation", [
-        "Messages du formulaire&nbsp;: supprimés au bout de 12 mois sans suite.",
+        "Messages du formulaire&nbsp;: supprimés au bout de 12 mois sans suite, dans notre messagerie et chez Netlify.",
         "Photos et fichiers des clients&nbsp;: supprimés 90 jours après la livraison.",
         f'Mini-site&nbsp;: conservé pendant la durée d’hébergement prévue ({av("[DURÉE D’HÉBERGEMENT À COMPLÉTER]")}), puis supprimé.',
-        "Statistiques de visite (totaux par jour, sans donnée personnelle)&nbsp;: 24 mois.",
         f'Journaux techniques de l’hébergeur&nbsp;: {av("[DURÉE FIXÉE PAR L’HÉBERGEUR À COMPLÉTER]")}. Pièces comptables&nbsp;: 10 ans (obligation légale).',
     ]),
     ("Vos droits", f'Accès, rectification, effacement et opposition, sur simple e-mail à {av("[E-MAIL À COMPLÉTER]")}. Vous pouvez aussi vous adresser au Préposé fédéral à la protection des données et à la transparence (PFPDT).'),
@@ -207,13 +215,13 @@ if __name__ == "__main__":
     page("mentions-legales/index.html", "../", "Mentions légales · Velora",
          "Mentions légales du site Velora : éditeur, contact, crédits.", mentions)
     page("confidentialite/index.html", "../", "Politique de confidentialité · Velora",
-         "Comment Velora traite vos données : formulaire, commandes, outil d’IA et transfert hors de Suisse, statistiques sans cookie, conservation et vos droits (nLPD).", confidentialite)
+         "Comment Velora traite vos données : formulaire, commandes, formulaire et hébergement (Netlify), outil d’IA et transfert hors de Suisse, conservation et vos droits (nLPD).", confidentialite)
     page("conditions-generales/index.html", "../", "Conditions générales · Velora",
          "Conditions générales de Velora : commande, prix et suppléments, paiement, délais, retouches, droits d’utilisation de la vidéo et des plans 3D.", conditions)
     page("merci/index.html", "../", "Merci · Velora", "Votre demande est bien arrivée.", merci, robots="noindex")
     # 404 : chemins absolus, car la page peut être servie à n'importe quelle adresse.
     page("404.html", "/", "Page introuvable · Velora", "Cette page n’existe pas ou a été déplacée.",
-         introuvable, robots="noindex", corps_attr=" data-page-introuvable")
+         introuvable, robots="noindex")
     from design_system import CONTENU as DS
     page("design-system/index.html", "../", "Design system · Velora",
          "Couleurs, polices, espacements, boutons et logo du site Velora.", DS,

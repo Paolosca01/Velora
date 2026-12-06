@@ -71,7 +71,7 @@ def main():
 
     (RACINE / "robots.txt").write_text(
         "User-agent: *\n"
-        "Disallow: /statistiques/\n"
+        "Allow: /\n"
         "\n"
         f"Sitemap: {base}/sitemap.xml\n", encoding="utf-8")
     print("écrit robots.txt")
