@@ -101,7 +101,7 @@ python3 tools/preparer-netlify.py
 
 puis glisser `livraison/velora-netlify/` dans Netlify → le site → **Deploys** (le `.zip` est le même dossier, à décompresser d’abord). Le script contrôle les liens et écrit dans `sw.js` un numéro de version calculé sur le contenu : l’app installée affiche alors « Nouvelle version disponible — Mettre à jour ». Dans le dépôt, `sw.js` garde `VERSION = "dev"`.
 
-Si le numéro `?v=` des CSS/JS change, le changer aussi dans la liste `FICHIERS` de `sw.js` (`tools/verifier-liens.py` le signale). Une nouvelle page principale se met en cache en l’ajoutant à `PAGES`.
+Les numéros `?v=` de la liste `FICHIERS` de `sw.js` sont remplacés en même temps que ceux des pages (`tools/verifier-liens.py` signale un écart). Une nouvelle page principale se met en cache en l’ajoutant à `PAGES`.
 
 Tester en local (un service worker ne fonctionne pas en ouvrant le fichier par double-clic) : `python3 -m http.server 8000` dans `livraison/velora-netlify/`, puis http://localhost:8000 dans Chrome, F12 → onglet **Application** (manifeste, service worker, case **Offline** de l’onglet Réseau). Le formulaire ne s’envoie que sur Netlify.
 

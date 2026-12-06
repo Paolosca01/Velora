@@ -17,7 +17,9 @@ Chaque mise en ligne consomme 15 crédits sur les 300 du plan Free : regrouper l
 - [ ] Partager → **Sur l’écran d’accueil** → **Ajouter** : l’icône Velora (maison et V, fond sable) apparaît, avec le nom « Velora ».
 - [ ] L’app s’ouvre en plein écran, sans barre Safari ; rien n’est caché sous l’encoche ni sous la barre du bas (bouton « Commander une vidéo » compris).
 - [ ] Le bouton « Installer l’app » n’apparaît plus dans l’app ; la page /app/ indique « vous utilisez déjà l’app ».
-- [ ] Calculateur : Essentiel 4.5 pièces, 2 niveaux = CHF 85.– ; Complet 6.5 pièces, 3 niveaux + Express = CHF 255.–.
+- [ ] Calculateur (les deux prix s’affichent côte à côte) : 3 pièces, 1 niveau → Essentiel CHF 50.–, Complet CHF 200.– ; 4.5 pièces, 2 niveaux → 85.– et 200.– ; 6.5 pièces, 3 niveaux + Express → 145.– et 255.– ; plus de 10 pièces ou plus de 4 niveaux → « Sur devis » pour les deux.
+- [ ] Téléphone en mode sombre : le site reste clair (sable et mocha), rien n’est inversé.
+- [ ] Texte agrandi au maximum (réglage du téléphone, ou bouton « aA » de Safari) : rien ne sort de l’écran, les deux prix du calculateur s’empilent.
 - [ ] Le zoom à deux doigts fonctionne.
 - [ ] Mode Avion, puis rouvrir l’app : l’accueil et le calculateur fonctionnent ; une page jamais ouverte affiche « Vous êtes hors ligne » ; l’envoi du formulaire affiche le message hors ligne.
 - [ ] Hors mode Avion : envoyer une demande de test, elle arrive par e-mail.
@@ -29,7 +31,8 @@ Chaque mise en ligne consomme 15 crédits sur les 300 du plan Free : regrouper l
 - [ ] L’icône Velora apparaît avec les applications, sans bord blanc ni logo coupé.
 - [ ] Appui long sur l’icône : raccourcis **Calculer mon prix** et **Demander une démo**, qui ouvrent le calculateur et le formulaire.
 - [ ] L’app s’ouvre en plein écran, barre d’état couleur sable.
-- [ ] Mêmes tests que sur iPhone : calculateur, zoom, mode Avion, envoi d’une demande de test.
+- [ ] Mêmes tests que sur iPhone : calculateur, mode sombre, texte agrandi, zoom, mode Avion, envoi d’une demande de test.
+- [ ] Samsung Internet : mêmes tests (son mode sombre ne doit pas assombrir le site).
 
 ## 4. Mise à jour (lors du prochain déploiement)
 
