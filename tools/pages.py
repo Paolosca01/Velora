@@ -30,6 +30,8 @@ def page(chemin, base, titre, description, contenu, robots=None, corps_attr="", 
 <title>{titre}</title>
 <meta name="description" content="{description}">{r}
 <meta name="theme-color" content="#F0E5DB">
+<!-- Thème clair uniquement : empêche le mode sombre forcé (Chrome Android, Samsung Internet) d’inverser les couleurs, les cartes et les images. -->
+<meta name="color-scheme" content="only light">
 <meta name="apple-mobile-web-app-title" content="Velora">
 <link rel="icon" href="{base}favicon.ico" sizes="32x32">
 <link rel="icon" href="{base}favicon.svg" type="image/svg+xml">

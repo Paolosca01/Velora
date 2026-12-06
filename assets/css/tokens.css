@@ -26,6 +26,10 @@
 }
 
 :root {
+  /* Thème clair uniquement : le navigateur ne doit pas assombrir ni inverser les couleurs
+     (mode sombre forcé de Chrome Android et de Samsung Internet). Voir aussi la balise meta color-scheme. */
+  color-scheme: only light;
+
   /* ---------- Couleurs : 60 / 30 / 10 ---------- */
   --sand: #F0E5DB;        /* fond, ~60 % */
   --mocha: #474329;       /* texte, titres, sections foncées, filets, ~30 % */
