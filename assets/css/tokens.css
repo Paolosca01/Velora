@@ -69,6 +69,7 @@
   /* ---------- Mise en page ---------- */
   --marge: clamp(16px, 5vw, 64px);
   --gouttiere: clamp(16px, 2vw, 24px);
+  --mesure: 32em;         /* largeur maximale d'un bloc de texte : 60 à 75 caractères par ligne */
   --max: 1440px;
   --entete: 64px;
   --t-court: 160ms;

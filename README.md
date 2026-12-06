@@ -52,7 +52,8 @@ python3 tools/verifier-liens.py
 ## Tarifs
 
 Essentiel CHF 50.– (jusqu’à 3 pièces, 1 niveau, 15 photos, 1 série de retouches) ; Complet CHF 200.– (jusqu’à 5 pièces, 2 niveaux, 30 photos, 2 séries). Suppléments : + CHF 10.– par pièce (+ 5.– par demi-pièce), + CHF 20.– par niveau, Express + CHF 20.–. Au-delà de 10 pièces, 4 niveaux ou des photos comprises : sur devis.
-En cas de changement, modifier : le tableau et la liste des suppléments de `index.html` (section 07), l’objet `TARIFS` de `assets/js/site.js`, les conditions générales dans `tools/pages.py`, les choix « Formule souhaitée » du formulaire et les offres des données structurées (JSON-LD) de `index.html`.
+Présentation (section 07 de `index.html`) : deux cartes (Essentiel, puis Complet = « Tout l’Essentiel, plus : » et ses seuls ajouts ; sur mobile, le Complet en premier), les options et suppléments (l’Express n’y figure qu’une fois), un comparatif et un calculateur qui affiche les deux prix côte à côte.
+En cas de changement, modifier : les cartes, les options et le comparatif de `index.html` (section 07), l’objet `TARIFS` de `assets/js/site.js`, les conditions générales dans `tools/pages.py`, les choix « Formule souhaitée » du formulaire et les offres des données structurées (JSON-LD) de `index.html`.
 
 ## Mise en ligne
 

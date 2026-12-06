@@ -27,15 +27,14 @@
       suivante: "Image suivante",
       calcPlus10: "Plus de 10",
       calcPlus4: "Plus de 4",
-      calcBase: "{formule} : jusqu’à {pieces} pièces, {niveaux} {niveauxMot}, {photos} photos",
+      calcBase: "Prix de base",
       calcPiece: "{n} pièce en plus",
       calcPieces: "{n} pièces en plus",
       calcNiveau: "{n} niveau en plus",
       calcNiveaux: "{n} niveaux en plus",
-      calcExpress: "Express, en moins de 24 h",
+      calcExpress: "Express",
       calcDevis: "Sur devis",
-      calcDevisDetail: "Au-delà de 10 pièces ou de 4 niveaux habitables, nous vous faisons un devis.",
-      calcCommander: "Commander une vidéo",
+      calcChoisir: "Choisir",
       calcDemanderDevis: "Demander un devis",
       calcMessage: "Estimation du calculateur : {formule}, {pieces} pièces, {niveaux} {niveauxMot}{express} → {prix}.",
       niveau: "niveau",
@@ -248,18 +247,25 @@
   });
 
   /* ---------- Calculateur de prix (section Tarifs) ----------
+     On décrit le bien une seule fois ; le prix des deux formules s'affiche côte à côte.
      prix = prix de base + max(0, pièces − pièces comprises) × prix par pièce
             + max(0, niveaux − niveaux compris) × prix par niveau + supplément Express.
-     Au-delà de 10 pièces ou de 4 niveaux : « Sur devis ». Aucun cookie, rien n'est envoyé. */
+     Au-delà de 10 pièces ou de 4 niveaux : « Sur devis » pour les deux. Aucun cookie, rien n'est envoyé. */
   var calc = document.querySelector("[data-calc]");
   if (calc) {
+    var FORMULES = ["essentiel", "complet"];
     var selPieces = calc.querySelector("[data-calc-pieces]");
     var selNiveaux = calc.querySelector("[data-calc-niveaux]");
     var caseExpress = calc.querySelector("[data-calc-express]");
-    var sortiePrix = calc.querySelector("[data-calc-prix]");
-    var listeDetail = calc.querySelector("[data-calc-detail]");
-    var lienCommander = calc.querySelector("[data-calc-commander]");
     var blocDevise = calc.querySelector("[data-calc-devise]");
+    var noteDevis = calc.querySelector("[data-calc-devis]");
+    var annonce = calc.querySelector("[data-calc-annonce]");
+    var sorties = {}, details = {}, boutons = {};
+    FORMULES.forEach(function (f) {
+      sorties[f] = calc.querySelector('[data-calc-prix="' + f + '"]');
+      details[f] = calc.querySelector('[data-calc-detail="' + f + '"]');
+      boutons[f] = calc.querySelector('[data-calc-commander="' + f + '"]');
+    });
     var dernierMessage = "";
 
     var option = function (sel, valeur, texte, choisie) {
@@ -278,66 +284,78 @@
       return modele.replace(/\{(\w+)\}/g, function (m, cle) { return valeurs[cle] !== undefined ? valeurs[cle] : m; });
     };
     var etat = function () {
-      var f = calc.querySelector('input[name="calc-formule"]:checked');
       var d = calc.querySelector('input[name="calc-devise"]:checked');
-      var devise = d && TARIFS[d.value] ? d.value : "CHF";
       return {
-        formule: f ? f.value : "essentiel",
         pieces: selPieces.value === "plus" ? "plus" : parseFloat(selPieces.value),
         niveaux: selNiveaux.value === "plus" ? "plus" : parseInt(selNiveaux.value, 10),
         express: caseExpress.checked,
-        devise: devise
+        devise: d && TARIFS[d.value] ? d.value : "CHF"
       };
     };
-    var ligne = function (texte, montant) {
+    var ligne = function (liste, texte, montant) {
       var li = document.createElement("li");
       var a = document.createElement("span"); a.textContent = texte;
-      li.appendChild(a);
-      if (montant) { var b = document.createElement("span"); b.textContent = montant; li.appendChild(b); }
-      listeDetail.appendChild(li);
+      var b = document.createElement("span"); b.textContent = montant;
+      li.appendChild(a); li.appendChild(b);
+      liste.appendChild(li);
     };
-    var majCalc = function () {
+    var majCalc = function (annoncer) {
       var e = etat();
-      var r = calculerPrix(e.formule, e.pieces, e.niveaux, e.express, e.devise);
-      var texte = r.devis ? t("calcDevis") : formaterPrix(r.total, e.devise);
-      if (sortiePrix.textContent !== texte) sortiePrix.textContent = texte;
-      listeDetail.textContent = "";
-      var nomFormule = t("formules")[e.formule];
-      if (r.devis) {
-        ligne(t("calcDevisDetail"));
-      } else {
-        var inc = TARIFS.inclus[e.formule];
-        ligne(remplacer(t("calcBase"), { formule: nomFormule, pieces: inc.pieces, niveaux: inc.niveaux, niveauxMot: inc.niveaux > 1 ? t("niveaux") : t("niveau"), photos: inc.photos }), formaterPrix(r.base, e.devise));
-        if (r.piecesEnPlus > 0) ligne(remplacer(t(r.piecesEnPlus >= 2 ? "calcPieces" : "calcPiece"), { n: String(r.piecesEnPlus) }), "+ " + formaterPrix(r.prixPieces, e.devise));
-        if (r.niveauxEnPlus > 0) ligne(remplacer(t(r.niveauxEnPlus >= 2 ? "calcNiveaux" : "calcNiveau"), { n: String(r.niveauxEnPlus) }), "+ " + formaterPrix(r.prixNiveaux, e.devise));
-        if (e.express) ligne(t("calcExpress"), "+ " + formaterPrix(r.prixExpress, e.devise));
-      }
-      lienCommander.textContent = r.devis ? t("calcDemanderDevis") : t("calcCommander");
-      lienCommander.dataset.formuleChoix = e.formule;
-      lienCommander.dataset.message = remplacer(t("calcMessage"), {
-        formule: nomFormule,
-        pieces: e.pieces === "plus" ? t("calcPlus10").toLowerCase() : String(e.pieces),
-        niveaux: e.niveaux === "plus" ? t("calcPlus4").toLowerCase() : String(e.niveaux),
-        niveauxMot: e.niveaux === 1 ? t("niveau") : t("niveaux"),
-        express: e.express ? ", Express" : "",
-        prix: texte
+      var resume = [];
+      var surDevis = false;
+      FORMULES.forEach(function (f) {
+        var r = calculerPrix(f, e.pieces, e.niveaux, e.express, e.devise);
+        var texte = r.devis ? t("calcDevis") : formaterPrix(r.total, e.devise);
+        var nom = t("formules")[f];
+        surDevis = r.devis;
+        if (sorties[f].textContent !== texte) sorties[f].textContent = texte;
+        details[f].textContent = "";
+        details[f].hidden = r.devis;
+        if (!r.devis) {
+          ligne(details[f], t("calcBase"), formaterPrix(r.base, e.devise));
+          if (r.piecesEnPlus > 0) ligne(details[f], remplacer(t(r.piecesEnPlus >= 2 ? "calcPieces" : "calcPiece"), { n: String(r.piecesEnPlus) }), "+ " + formaterPrix(r.prixPieces, e.devise));
+          if (r.niveauxEnPlus > 0) ligne(details[f], remplacer(t(r.niveauxEnPlus >= 2 ? "calcNiveaux" : "calcNiveau"), { n: String(r.niveauxEnPlus) }), "+ " + formaterPrix(r.prixNiveaux, e.devise));
+          if (e.express) ligne(details[f], t("calcExpress"), "+ " + formaterPrix(r.prixExpress, e.devise));
+        }
+        var bouton = boutons[f];
+        bouton.querySelector("[data-calc-bouton-texte]").textContent = r.devis ? t("calcDemanderDevis") : t("calcChoisir");
+        bouton.dataset.message = remplacer(t("calcMessage"), {
+          formule: nom,
+          pieces: e.pieces === "plus" ? t("calcPlus10").toLowerCase() : String(e.pieces),
+          niveaux: e.niveaux === "plus" ? t("calcPlus4").toLowerCase() : String(e.niveaux),
+          niveauxMot: e.niveaux === 1 ? t("niveau") : t("niveaux"),
+          express: e.express ? ", Express" : "",
+          prix: texte
+        });
+        resume.push(nom + " : " + texte);
+      });
+      if (noteDevis) noteDevis.hidden = !surDevis;
+      // Lecteurs d'écran : une seule annonce pour les deux prix, seulement après un changement.
+      if (annonce && annoncer) annonce.textContent = resume.join(". ") + ".";
+      // Repli de :has() (Safari < 15.4) : l'option de devise choisie est marquée par une classe.
+      calc.querySelectorAll(".calc-options label").forEach(function (l) {
+        var i = l.querySelector("input");
+        l.classList.toggle("coche-active", Boolean(i && i.checked));
       });
     };
-    calc.addEventListener("change", majCalc);
+    calc.addEventListener("change", function () { majCalc(true); });
     calc.addEventListener("submit", function (e) { e.preventDefault(); });
-    // « Commander » : reprend l'estimation dans le message du formulaire (s'il est vide ou déjà prérempli).
-    lienCommander.addEventListener("click", function () {
-      var message = document.getElementById("f-message");
-      if (message && (message.value === "" || message.value === dernierMessage)) {
-        message.value = lienCommander.dataset.message;
-        dernierMessage = message.value;
-      }
+    // « Choisir » : coche la formule dans le formulaire (voir plus bas) et reprend l'estimation
+    // dans le message, s'il est vide ou s'il contient encore une estimation précédente.
+    FORMULES.forEach(function (f) {
+      boutons[f].addEventListener("click", function () {
+        var message = document.getElementById("f-message");
+        if (message && (message.value === "" || message.value === dernierMessage)) {
+          message.value = boutons[f].dataset.message;
+          dernierMessage = message.value;
+        }
+      });
     });
-    majCalc();
+    majCalc(false);
     calc.hidden = false;
   }
 
-  /* ---------- Choix de formule depuis la fiche tarifs ---------- */
+  /* ---------- Choix de formule depuis les cartes tarifs et le calculateur ---------- */
   document.querySelectorAll("[data-formule-choix]").forEach(function (lien) {
     lien.addEventListener("click", function () {
       var radio = document.querySelector('input[name="formule"][value="' + lien.dataset.formuleChoix + '"]');

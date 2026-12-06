@@ -51,6 +51,10 @@ a:hover { color: var(--mocha); text-decoration-thickness: 2px; }
 
 /* Zones foncées : tout passe en sable */
 .section-mocha, .pied, .ms-bandeau, .ms-pied { --fond: var(--mocha); background: var(--mocha); color: var(--sand); }
+/* Blocs mocha à l'intérieur d'une section sable : mêmes règles (sable sur mocha, jamais de terre cuite). */
+.formule-complet, .calc-res-complet { --fond: var(--mocha); background: var(--mocha); color: var(--sand); }
+.formule-complet a, .calc-res-complet a { color: var(--sand); }
+.formule-complet :focus-visible, .calc-res-complet :focus-visible { outline-color: var(--sand); }
 .section-mocha a, .pied a, .ms-bandeau a, .ms-pied a { color: var(--sand); }
 .section-mocha a:hover, .pied a:hover, .ms-bandeau a:hover, .ms-pied a:hover { color: var(--sand); text-decoration-thickness: 2px; }
 .section-mocha :focus-visible, .pied :focus-visible, .ms-bandeau :focus-visible, .ms-pied :focus-visible { outline-color: var(--sand); }
@@ -77,7 +81,8 @@ a:hover { color: var(--mocha); text-decoration-thickness: 2px; }
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
 }
-.section-mocha .a-valider, .pied .a-valider, .ms-bandeau .a-valider, .ms-pied .a-valider { color: var(--sand); outline-color: var(--sand); }
+.section-mocha .a-valider, .pied .a-valider, .ms-bandeau .a-valider, .ms-pied .a-valider,
+.formule-complet .a-valider, .calc-res-complet .a-valider { color: var(--sand); outline-color: var(--sand); }
 
 /* ---------- Étiquettes en capitales ---------- */
 .etiquette, .num, .surtitre, .etiquette-section, .hero-coin, .badge-exemple, .badge-texte, .nav a {
@@ -330,78 +335,120 @@ a:hover { color: var(--mocha); text-decoration-thickness: 2px; }
 .promesse-pourquoi { display: grid; gap: var(--space-2); margin-top: var(--space-5); max-width: 44em; font-size: 18px; }
 .promesse-fin { font-weight: 700; }
 
-/* ---------- 07 Tarifs : fiche technique ---------- */
-.fiche { width: 100%; border-collapse: collapse; border: var(--rule) solid var(--mocha); margin-top: var(--space-4); }
-.fiche th, .fiche td { text-align: left; vertical-align: top; padding: 14px 20px; border-bottom: var(--rule) solid var(--mocha); }
-.fiche tbody th { font-weight: 400; width: 24%; }
-.fiche thead th { font-family: var(--font-display); font-weight: 400; text-transform: uppercase; font-size: 32px; line-height: 1; padding-block: var(--space-2); }
-.fiche thead .fiche-coin { font-family: var(--font-text); font-size: var(--fs-label); font-weight: 700; letter-spacing: var(--ls-label); vertical-align: bottom; }
-.fiche td + td, .fiche th + td, .fiche thead th + th { border-left: var(--rule) solid var(--mocha); }
-.fiche-reco { display: block; margin-top: var(--space-1); font-family: var(--font-text); font-size: var(--fs-label-small); font-weight: 700; letter-spacing: var(--ls-label); color: var(--terracotta); }
-.fiche-prix td { font-family: var(--font-display); font-size: clamp(40px, 4vw, 56px); line-height: 1; white-space: nowrap; }
-.fiche-prix small { display: block; margin-top: 6px; font-family: var(--font-text); font-size: var(--fs-label); font-weight: 700; letter-spacing: var(--ls-label); text-transform: uppercase; white-space: normal; }
-.fiche-actions td, .fiche-actions th { border-bottom: 0; padding-block: 18px; }
-.fiche-notes { margin-top: var(--space-3); display: grid; gap: var(--space-1); }
-.mention-tva:empty { display: none; }
+/* ---------- 07 Tarifs : deux cartes, options, comparatif, calculateur ---------- */
+.sous-titre { font-family: var(--font-display); font-weight: 400; text-transform: uppercase; font-size: var(--fs-h3); line-height: 1; letter-spacing: var(--ls-display); }
+
+/* Cartes. Essentiel : sable, contour mocha. Complet : mocha, texte sable, plus fort.
+   Le badge « Recommandé » est posé au-dessus de la carte Complet, sur le sable (place réservée par la marge du haut). */
+.formules { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3) var(--gouttiere); margin-top: var(--space-5); }
+@media (min-width: 760px) { .formules { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 759px) { .formule-complet { order: -1; } }
+.formule { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); padding: var(--space-3); border: var(--rule) solid var(--mocha); background: var(--sand); }
+@media (min-width: 900px) { .formule { padding: var(--space-4); } }
+.formule-complet { --fond: var(--mocha); background: var(--mocha); color: var(--sand); }
+.formule-badge {
+  position: absolute; left: calc(-1 * var(--rule)); bottom: 100%;
+  padding: var(--space-1) var(--space-2); background: var(--terracotta); color: var(--sand);
+  font-size: var(--fs-label); font-weight: 700; letter-spacing: var(--ls-label); text-transform: uppercase; line-height: 1;
+}
+.formule-nom { font-family: var(--font-display); font-weight: 400; text-transform: uppercase; font-size: var(--fs-h3); line-height: 1; letter-spacing: var(--ls-display); }
+.formule-prix { font-family: var(--font-display); font-size: clamp(48px, 6vw, 72px); line-height: .9; white-space: nowrap; }
+.formule-ecart, .formule-base { font-size: var(--fs-label); font-weight: 700; letter-spacing: var(--ls-label); text-transform: uppercase; }
+.formule-base { margin-top: var(--space-1); }
+.formule-liste { align-self: stretch; display: grid; gap: var(--space-1); padding-top: var(--space-2); border-top: var(--rule) solid currentColor; font-size: 18px; }
+.formule-liste li { position: relative; padding-left: var(--space-3); }
+.formule-essentiel .formule-liste li::before { content: ""; position: absolute; left: 0; top: .6em; width: 8px; height: 8px; background: var(--mocha); }
+.formule-plus li::before { content: "+"; content: "+" / ""; position: absolute; left: 0; top: 0; font-weight: 700; }
+.formule-bouton { margin-top: auto; align-self: stretch; }
+.formule-complet .btn-plein { background: var(--sand); border-color: var(--sand); color: var(--mocha); }
+.formule-complet .btn-plein:hover { background: transparent; border-color: var(--sand); color: var(--sand); }
+.formules-tva:empty { display: none; }
+.formules-tva { margin-top: var(--space-2); }
+
+/* Options et suppléments, délais */
+.tarifs-options { display: grid; gap: var(--space-4) var(--gouttiere); margin-top: var(--space-5); }
+@media (min-width: 900px) { .tarifs-options { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); align-items: end; } }
+.tarifs-options .sous-titre { margin-bottom: var(--space-2); }
+.supplements-liste { border-top: var(--rule) solid var(--mocha); }
+.supplements-liste li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--space-1) var(--space-3); padding: var(--space-2) 0; border-bottom: var(--rule) solid var(--mocha); }
+.supplements-liste li > span { flex: 1 1 16em; }
+.supplements-liste li > strong { text-align: right; }
+.supplements-detail { font-weight: 400; }
+.delais { display: grid; border-top: var(--rule) solid var(--mocha); }
+.delais li { padding: var(--space-2) 0; border-bottom: var(--rule) solid var(--mocha); }
+.delais strong { display: block; font-family: var(--font-display); font-weight: 400; text-transform: uppercase; font-size: var(--fs-h3); line-height: 1; margin-bottom: var(--space-1); }
+
+/* Comparatif : en-tête de la colonne Complet en mocha. Coches dessinées en CSS, texte pour les lecteurs d'écran. */
+.comparatif { margin-top: var(--space-5); }
+.comparatif-table { width: 100%; margin-top: var(--space-3); border-collapse: collapse; border-top: var(--rule) solid var(--mocha); font-variant-numeric: tabular-nums; }
+.comparatif-table th, .comparatif-table td { padding: var(--space-2); text-align: left; vertical-align: top; border-bottom: var(--rule) solid var(--mocha); }
+.comparatif-table thead th { font-family: var(--font-display); font-weight: 400; text-transform: uppercase; font-size: var(--fs-h3); line-height: 1; letter-spacing: var(--ls-display); background: var(--sand); }
+.comparatif-table thead .col-complet { --fond: var(--mocha); background: var(--mocha); color: var(--sand); }
+.comparatif-prix { display: block; margin-top: var(--space-1); font-family: var(--font-text); font-size: var(--fs-label); font-weight: 700; letter-spacing: var(--ls-label); }
+.comparatif-table tbody th { font-weight: 400; padding-left: 0; }
+.comparatif-table td { width: 28%; }
+.comparatif-table td.col-complet { font-weight: 700; border-left: var(--rule) solid var(--mocha); border-right: var(--rule) solid var(--mocha); }
+.coche { display: inline-block; width: 8px; height: 16px; margin-left: 4px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); }
+.non-inclus { display: inline-block; width: 16px; height: 2px; vertical-align: middle; background: currentColor; }
 @media (max-width: 759px) {
-  .fiche, .fiche tbody, .fiche tr, .fiche th, .fiche td { display: block; width: 100%; }
-  .fiche thead { display: none; }
-  .fiche tr { border-bottom: var(--rule) solid var(--mocha); padding: 14px var(--space-2); }
-  .fiche th, .fiche td { padding: 0; border: 0 !important; }
-  .fiche tbody th { width: auto; margin-bottom: var(--space-1); font-size: var(--fs-label); font-weight: 700; letter-spacing: var(--ls-label); text-transform: uppercase; }
-  /* Libellé de la formule à gauche, contenu en flux normal */
-  .fiche td { position: relative; padding: 4px 0 4px 104px; min-height: 1.6em; }
-  .fiche td::before { content: attr(data-formule); position: absolute; left: 0; top: 4px; width: 92px; font-weight: 700; }
-  .fiche-prix td { font-size: 40px; }
-  .fiche-prix td::before { font-family: var(--font-text); font-size: var(--fs-body); top: 10px; }
-  .fiche-actions { display: grid !important; gap: 10px; }
-  .fiche-actions th { display: none !important; }
-  .fiche-actions td { display: block; padding-left: 0; }
-  .fiche-actions td::before { content: none; }
-  .fiche-actions .btn { width: 100%; }
+  .comparatif-table, .comparatif-table thead, .comparatif-table tbody { display: block; }
+  /* En-têtes collés sous l'en-tête du site pendant le défilement du tableau */
+  .comparatif-table thead { position: -webkit-sticky; position: sticky; top: calc(var(--entete) + var(--rule) + env(safe-area-inset-top)); z-index: 2; background: var(--sand); }
+  .comparatif-table tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .comparatif-coin { display: none; }
+  .comparatif-table thead th { padding: var(--space-1) var(--space-2); font-size: 24px; border-bottom: var(--rule) solid var(--mocha); }
+  .comparatif-table tbody th { grid-column: 1 / -1; padding: var(--space-2) 0 0; border-bottom: 0; font-size: var(--fs-label); font-weight: 700; letter-spacing: var(--ls-label); text-transform: uppercase; }
+  .comparatif-table td { width: auto; padding: var(--space-1) var(--space-2) var(--space-2); }
+  .comparatif-table td.col-complet { border-right: 0; }
 }
 
-/* Suppléments */
-.supplements { margin-top: var(--space-5); }
-.supplements h3, .calc h3 { font-family: var(--font-display); font-weight: 400; text-transform: uppercase; font-size: var(--fs-h3); line-height: 1; margin-bottom: var(--space-2); }
-.supplements ul { border-top: var(--rule) solid var(--mocha); }
-.supplements li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px var(--space-3); padding: 12px 0; border-bottom: var(--rule) solid var(--mocha); }
-.supplements li strong { text-align: right; }
-
-/* Calculateur */
-.calc { margin-top: var(--space-5); border: var(--rule) solid var(--mocha); padding: clamp(16px, 4vw, 40px); }
-.calc-grille { display: grid; gap: var(--space-3); }
-@media (min-width: 900px) { .calc-grille { grid-template-columns: 7fr 5fr; column-gap: var(--space-5); } }
-.calc-champs { display: grid; gap: var(--space-3); align-content: start; }
+/* Calculateur : le bien décrit une fois, les deux prix côte à côte, le Complet en mocha */
+.calc { margin-top: var(--space-5); border: var(--rule) solid var(--mocha); padding: var(--space-2); }
+@media (min-width: 760px) { .calc { padding: var(--space-4); } }
+.calc-intro { margin-top: var(--space-1); max-width: var(--mesure); }
+.calc-champs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2) var(--gouttiere); margin-top: var(--space-3); align-items: end; }
+.calc-champs > .calc-case, .calc-champs > fieldset { grid-column: 1 / -1; }
+@media (min-width: 900px) {
+  .calc-champs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .calc-champs > .calc-case { grid-column: auto; }
+}
 .calc fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 .calc legend, .calc-champ label { display: block; padding: 0; margin-bottom: var(--space-1); font-size: var(--fs-label); font-weight: 700; letter-spacing: var(--ls-label); text-transform: uppercase; }
 .calc-options { display: flex; flex-wrap: wrap; gap: var(--space-1); }
 .calc-options label, .calc-case {
-  display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 10px var(--space-2);
+  display: inline-flex; align-items: center; gap: var(--space-1); min-height: 48px; padding: var(--space-1) var(--space-2);
   border: var(--rule) solid var(--mocha); cursor: pointer; font-weight: 700;
 }
-.calc-options input, .calc-case input { width: 18px; height: 18px; margin: 0; accent-color: var(--mocha); }
+.calc-options input, .calc-case input { flex: none; width: 18px; height: 18px; margin: 0; accent-color: var(--mocha); }
+/* Option choisie : classe posée par le script (repli pour Safari < 15.4, qui ignore :has) */
+.calc-options label.coche-active { background: var(--mocha); color: var(--sand); }
+.calc-options label.coche-active input { accent-color: var(--sand); }
 .calc-options label:has(input:checked) { background: var(--mocha); color: var(--sand); }
-.calc-options label:has(input:checked) input { accent-color: var(--sand); }
 .calc-options label:has(input:focus-visible) { outline: var(--focus-width) solid var(--mocha); outline-offset: var(--focus-offset); }
-.calc-champs-ligne { display: grid; gap: var(--space-3); }
-@media (min-width: 520px) { .calc-champs-ligne { grid-template-columns: 1fr 1fr; } }
 .calc select {
-  width: 100%; min-height: 48px; padding: 10px 40px 10px 14px;
-  background: var(--sand) linear-gradient(135deg, transparent 50%, var(--mocha) 50%) no-repeat right 18px center / 7px 7px;
+  width: 100%; min-height: 48px; padding: var(--space-1) var(--space-4) var(--space-1) var(--space-2);
+  background: var(--sand) linear-gradient(135deg, transparent 50%, var(--mocha) 50%) no-repeat right 16px center / 8px 8px;
   border: var(--rule) solid var(--mocha); color: var(--mocha); font-weight: 700; cursor: pointer;
   -webkit-appearance: none; appearance: none;
 }
 .calc-case { width: 100%; font-weight: 400; }
 .calc-case strong { font-weight: 700; }
-.calc-resultat { border-top: var(--rule) solid var(--mocha); padding-top: var(--space-2); display: grid; gap: var(--space-2); align-content: start; }
-@media (min-width: 900px) { .calc-resultat { border-top: 0; border-left: var(--rule) solid var(--mocha); padding: 0 0 0 var(--space-4); } }
-.calc-etiquette { font-size: var(--fs-label); font-weight: 700; letter-spacing: var(--ls-label); text-transform: uppercase; }
-.calc-prix { font-family: var(--font-display); font-size: clamp(56px, 8vw, 96px); line-height: .9; }
-.calc-detail { display: grid; gap: 4px; }
-.calc-detail li { display: flex; justify-content: space-between; gap: var(--space-2); padding-bottom: 4px; border-bottom: var(--rule) solid var(--mocha); }
-.calc-note { font-size: var(--fs-body); }
-.calc-devise { display: flex; gap: var(--space-1); }
+.calc-resultats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gouttiere); margin-top: var(--space-3); }
+.calc-res { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; padding: var(--space-2); border: var(--rule) solid var(--mocha); }
+@media (min-width: 760px) { .calc-res { padding: var(--space-3); } }
+.calc-res-complet { --fond: var(--mocha); background: var(--mocha); color: var(--sand); }
+.calc-res-nom { font-family: var(--font-display); text-transform: uppercase; font-size: var(--fs-h3); line-height: 1; }
+.calc-prix { display: block; font-family: var(--font-display); font-size: clamp(32px, 7vw, 72px); line-height: .9; }
+.calc-detail { display: grid; gap: var(--space-1); }
+.calc-detail li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--space-1); padding-bottom: var(--space-1); border-bottom: var(--rule) solid currentColor; }
+.calc-bouton { margin-top: auto; width: 100%; }
+.calc-res-complet .btn-plein { background: var(--sand); border-color: var(--sand); color: var(--mocha); }
+.calc-res-complet .btn-plein:hover { background: transparent; border-color: var(--sand); color: var(--sand); }
+.calc-devis { margin-top: var(--space-2); font-weight: 700; }
+.calc-note { margin-top: var(--space-2); max-width: var(--mesure); }
+.calc .mention-tva { margin-top: var(--space-1); }
+.mention-tva:empty { display: none; }
+.tarifs-notes { display: grid; gap: var(--space-1); margin-top: var(--space-3); max-width: var(--mesure); }
 
 /* ---------- 08 Où publier ---------- */
 .publier { width: 100%; border-collapse: collapse; margin-top: var(--space-4); border-top: var(--rule) solid var(--mocha); }

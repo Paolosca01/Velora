@@ -324,135 +324,173 @@
   </div>
 </section>
 
-<!-- 07 · TARIFS, SUPPLÉMENTS ET CALCULATEUR -->
+<!-- 07 · TARIFS : deux cartes (le Complet = tout l’Essentiel + des ajouts), options, comparatif, calculateur.
+     Prix et règles du calculateur : assets/js/site.js, objet TARIFS. En cas de changement, modifier aussi ce bloc (voir README). -->
 <section class="section" id="tarifs" aria-labelledby="t-tarifs">
   <div class="wrap grille">
     <p class="num" aria-hidden="true">07 / 11</p>
-    <h2 id="t-tarifs" class="titre-section col-large">Deux formules, un prix connu <em>d’avance</em>.</h2>
-    <div class="col-decale">
-      <table class="fiche">
-        <caption class="visuellement-cache">Fiche technique des formules Essentiel et Complet</caption>
+    <h2 id="t-tarifs" class="titre-section col-large">Le Complet&nbsp;: tout l’Essentiel, et <em>plus</em>.</h2>
+    <p class="texte col-texte">Deux formules à prix fixe. Le Complet reprend tout ce que contient l’Essentiel et y ajoute le mini-site du bien et les formats pour les réseaux.</p>
+  </div>
+  <div class="wrap">
+    <!-- Ordre de lecture : Essentiel, puis Complet. Sur mobile, le Complet s’affiche en premier (CSS). -->
+    <div class="formules">
+      <article class="formule formule-essentiel" aria-labelledby="t-f-essentiel">
+        <h3 class="formule-nom" id="t-f-essentiel">Essentiel</h3>
+        <p class="formule-prix">CHF&nbsp;50.–</p>
+        <ul class="formule-liste">
+          <li>1 vidéo de visite IA</li>
+          <li>2 plans 3D</li>
+          <li>Jusqu’à 3 pièces, 1 niveau, 15 photos</li>
+          <li>1 série de retouches</li>
+        </ul>
+        <a class="btn btn-contour formule-bouton" href="#commander" data-formule-choix="essentiel">Choisir Essentiel</a>
+      </article>
+      <article class="formule formule-complet" aria-labelledby="t-f-complet">
+        <p class="formule-badge">Recommandé</p>
+        <h3 class="formule-nom" id="t-f-complet">Complet</h3>
+        <p class="formule-prix">CHF&nbsp;200.–</p>
+        <p class="formule-ecart">CHF&nbsp;150.– de plus que l’Essentiel</p>
+        <p class="formule-base">Tout l’Essentiel, plus&nbsp;:</p>
+        <ul class="formule-liste formule-plus">
+          <li>le mini-site du bien, hébergé pendant <span class="a-valider">[DURÉE À COMPLÉTER]</span></li>
+          <li>la vidéo déclinée pour les réseaux&nbsp;: 9:16 et 30&nbsp;s pour Google</li>
+          <li>jusqu’à 5 pièces, 2 niveaux, 30 photos</li>
+          <li>2 séries de retouches</li>
+        </ul>
+        <a class="btn btn-plein formule-bouton" href="#commander" data-formule-choix="complet">Choisir Complet</a>
+      </article>
+    </div>
+    <p class="mention-tva formules-tva" data-mention-tva></p>
+
+    <!-- Options et suppléments : l’Express n’apparaît qu’ici (et comme case à cocher dans le calculateur). -->
+    <div class="tarifs-options">
+      <div class="tarifs-options-bloc">
+        <h3 class="sous-titre">Options et suppléments, pour les deux formules</h3>
+        <ul class="supplements-liste">
+          <li><span><strong>Express</strong>&nbsp;: livraison en moins de 24&nbsp;h</span> <strong>+ CHF&nbsp;20.–</strong></li>
+          <li><span>Pièce au-delà de celles incluses</span> <strong>+ CHF&nbsp;10.– <span class="supplements-detail">(CHF&nbsp;5.– par demi-pièce)</span></strong></li>
+          <li><span>Niveau en plus</span> <strong>+ CHF&nbsp;20.–</strong></li>
+          <li><span>Plus de 10 pièces, plus de 4 niveaux ou plus de photos que le nombre inclus</span> <strong>Sur devis</strong></li>
+        </ul>
+      </div>
+      <ul class="delais" aria-label="Délais">
+        <li><strong>24 à 48&nbsp;h</strong> Livraison</li>
+        <li><strong>Moins de 24&nbsp;h</strong> Réponse à votre demande</li>
+        <li><strong>Moins de 24&nbsp;h</strong> Livraison des retouches</li>
+      </ul>
+    </div>
+
+    <!-- Comparatif. Sur mobile : intitulé sur toute la largeur, puis les deux valeurs côte à côte,
+         sous les en-têtes « Essentiel | Complet » qui restent visibles pendant le défilement. -->
+    <div class="comparatif">
+      <h3 class="sous-titre" id="t-comparatif">Comparer les deux formules</h3>
+      <table class="comparatif-table" aria-labelledby="t-comparatif">
         <thead>
           <tr>
-            <th scope="col" class="fiche-coin">Fiche technique</th>
-            <th scope="col">Essentiel</th>
-            <th scope="col" class="fiche-complet">Complet <span class="fiche-reco">Recommandé</span></th>
+            <td class="comparatif-coin"></td>
+            <th scope="col">Essentiel <span class="comparatif-prix">CHF&nbsp;50.–</span></th>
+            <th scope="col" class="col-complet">Complet <span class="comparatif-prix">CHF&nbsp;200.–</span></th>
           </tr>
         </thead>
         <tbody>
-          <tr class="fiche-prix">
-            <th scope="row">Prix de base</th>
-            <td data-formule="Essentiel">CHF&nbsp;50.–</td>
-            <td data-formule="Complet" class="fiche-complet">CHF&nbsp;200.–</td>
-          </tr>
           <tr>
-            <th scope="row">Pour qui</th>
-            <td data-formule="Essentiel">Publier une vidéo sur ImmoScout24.ch et Homegate</td>
-            <td data-formule="Complet" class="fiche-complet">Diffuser le bien sur tous les canaux</td>
-          </tr>
-          <tr>
-            <th scope="row">Vidéo de visite</th>
-            <td data-formule="Essentiel">1 vidéo de visite créée par IA à partir de vos photos, <span class="a-valider">[DURÉE À COMPLÉTER]</span>, format annonce 16:9</td>
-            <td data-formule="Complet" class="fiche-complet">Tout l’Essentiel</td>
+            <th scope="row">Vidéo de visite IA (format annonce 16:9)</th>
+            <td><span class="coche" aria-hidden="true"></span><span class="visuellement-cache">Inclus</span></td>
+            <td class="col-complet"><span class="coche" aria-hidden="true"></span><span class="visuellement-cache">Inclus</span></td>
           </tr>
           <tr>
             <th scope="row">Plans 3D</th>
-            <td data-formule="Essentiel">2 plans 3D</td>
-            <td data-formule="Complet" class="fiche-complet">2 plans 3D</td>
+            <td>2</td>
+            <td class="col-complet">2</td>
           </tr>
           <tr>
-            <th scope="row">Formats pour les réseaux</th>
-            <td data-formule="Essentiel"><span aria-hidden="true">—</span><span class="visuellement-cache">Non inclus</span></td>
-            <td data-formule="Complet" class="fiche-complet">9:16 (Reels, TikTok, Shorts) · 30&nbsp;s (fiche Google), en plus du 16:9</td>
+            <th scope="row">Pièces incluses</th>
+            <td>Jusqu’à 3</td>
+            <td class="col-complet">Jusqu’à 5</td>
+          </tr>
+          <tr>
+            <th scope="row">Niveaux inclus</th>
+            <td>1</td>
+            <td class="col-complet">2</td>
+          </tr>
+          <tr>
+            <th scope="row">Photos incluses</th>
+            <td>15</td>
+            <td class="col-complet">30</td>
+          </tr>
+          <tr>
+            <th scope="row">Séries de retouches</th>
+            <td>1</td>
+            <td class="col-complet">2</td>
           </tr>
           <tr>
             <th scope="row">Mini-site du bien</th>
-            <td data-formule="Essentiel"><span aria-hidden="true">—</span><span class="visuellement-cache">Non inclus</span></td>
-            <td data-formule="Complet" class="fiche-complet">Un lien unique avec vidéo, plans 3D, galerie, chiffres clés, mini-carte du quartier et contact, hébergé pendant <span class="a-valider">[DURÉE D’HÉBERGEMENT À COMPLÉTER]</span></td>
+            <td><span class="non-inclus" aria-hidden="true"></span><span class="visuellement-cache">Non inclus</span></td>
+            <td class="col-complet"><span class="coche" aria-hidden="true"></span><span class="visuellement-cache">Inclus</span></td>
           </tr>
           <tr>
-            <th scope="row">Compris dans le prix</th>
-            <td data-formule="Essentiel">Jusqu’à 3 pièces, 1 niveau habitable, 15 photos</td>
-            <td data-formule="Complet" class="fiche-complet">Jusqu’à 5 pièces, 2 niveaux habitables, 30 photos</td>
-          </tr>
-          <tr>
-            <th scope="row">Retouches</th>
-            <td data-formule="Essentiel">1 série, livrée en moins de 24&nbsp;h</td>
-            <td data-formule="Complet" class="fiche-complet">2 séries, livrées en moins de 24&nbsp;h</td>
+            <th scope="row">Formats réseaux (9:16 et 30&nbsp;s pour Google)</th>
+            <td><span class="non-inclus" aria-hidden="true"></span><span class="visuellement-cache">Non inclus</span></td>
+            <td class="col-complet"><span class="coche" aria-hidden="true"></span><span class="visuellement-cache">Inclus</span></td>
           </tr>
           <tr>
             <th scope="row">Délai de livraison</th>
-            <td data-formule="Essentiel">24 à 48&nbsp;h · Express&nbsp;: moins de 24&nbsp;h</td>
-            <td data-formule="Complet" class="fiche-complet">24 à 48&nbsp;h · Express&nbsp;: moins de 24&nbsp;h</td>
-          </tr>
-          <tr class="fiche-actions">
-            <th scope="row"><span class="visuellement-cache">Commander</span></th>
-            <td><a class="btn btn-contour" href="#commander" data-formule-choix="essentiel">Choisir Essentiel</a></td>
-            <td class="fiche-complet"><a class="btn btn-plein" href="#commander" data-formule-choix="complet">Choisir Complet</a></td>
+            <td>24 à 48&nbsp;h</td>
+            <td class="col-complet">24 à 48&nbsp;h</td>
           </tr>
         </tbody>
       </table>
-
-      <div class="supplements">
-        <h3>Suppléments, pour les deux formules</h3>
-        <ul>
-          <li><span>Pièce en plus de celles comprises</span> <strong>+ CHF&nbsp;10.– par pièce, soit + CHF&nbsp;5.– par demi-pièce</strong></li>
-          <li><span>Niveau habitable en plus</span> <strong>+ CHF&nbsp;20.– par niveau</strong></li>
-          <li><span>Express, livraison en moins de 24&nbsp;h</span> <strong>+ CHF&nbsp;20.–</strong></li>
-          <li><span>Plus de 10 pièces, plus de 4 niveaux ou plus de photos que le nombre compris</span> <strong>Sur devis</strong></li>
-        </ul>
-      </div>
-
-      <!-- Calculateur : affiché seulement si JavaScript fonctionne (sinon, la liste des suppléments ci-dessus suffit).
-           Prix et règles dans assets/js/site.js, objet TARIFS (euros et mention TVA prévus). -->
-      <form class="calc" id="calculateur" data-calc hidden aria-labelledby="t-calc">
-        <h3 id="t-calc">Calculez le prix de votre bien</h3>
-        <div class="calc-grille">
-          <div class="calc-champs">
-            <fieldset>
-              <legend>Formule</legend>
-              <div class="calc-options">
-                <label><input type="radio" name="calc-formule" value="essentiel" checked> Essentiel</label>
-                <label><input type="radio" name="calc-formule" value="complet"> Complet</label>
-              </div>
-            </fieldset>
-            <div class="calc-champs-ligne">
-              <div class="calc-champ">
-                <label for="calc-pieces">Nombre de pièces</label>
-                <select id="calc-pieces" name="pieces" data-calc-pieces></select>
-              </div>
-              <div class="calc-champ">
-                <label for="calc-niveaux">Niveaux habitables</label>
-                <select id="calc-niveaux" name="niveaux" data-calc-niveaux></select>
-              </div>
-            </div>
-            <label class="calc-case"><input type="checkbox" name="express" data-calc-express> <span><strong>Express</strong>&nbsp;: livraison en moins de 24&nbsp;h</span></label>
-            <!-- Sélecteur de devise : reste masqué tant que les prix en euros ne sont pas renseignés dans TARIFS.EUR. -->
-            <fieldset class="calc-devise-bloc" data-calc-devise hidden>
-              <legend>Devise</legend>
-              <div class="calc-options">
-                <label><input type="radio" name="calc-devise" value="CHF" checked> CHF</label>
-                <label><input type="radio" name="calc-devise" value="EUR"> EUR</label>
-              </div>
-            </fieldset>
-          </div>
-          <div class="calc-resultat">
-            <p class="calc-etiquette" id="calc-etiquette">Prix indicatif</p>
-            <output class="calc-prix" aria-live="polite" aria-atomic="true" aria-describedby="calc-etiquette" data-calc-prix>CHF&nbsp;50.–</output>
-            <ul class="calc-detail" data-calc-detail></ul>
-            <p class="calc-note">Prix indicatif. Le prix final dépend du bien et vous est confirmé avant de commencer.</p>
-            <p class="mention-tva" data-mention-tva></p>
-            <a class="btn btn-plein" href="#commander" data-formule-choix="essentiel" data-calc-commander>Commander une vidéo</a>
-          </div>
-        </div>
-      </form>
-
-      <ul class="fiche-notes">
-        <li>Paiement sur facture&nbsp;: TWINT, Revolut, virement bancaire ou facture QR, carte bancaire ou PayPal (par un lien de paiement envoyé avec la facture). Aucun paiement ne se fait sur ce site.</li>
-        <li class="mention-tva" data-mention-tva></li>
-        <li>Plusieurs biens par mois&nbsp;? Tarif sur demande. <a href="#commander" data-formule-choix="plusieurs">Nous écrire</a></li>
-      </ul>
     </div>
+
+    <!-- Calculateur : affiché seulement si JavaScript fonctionne (sinon, les options ci-dessus suffisent).
+         On décrit le bien une seule fois ; les deux prix s’affichent côte à côte. Prix et règles : assets/js/site.js, objet TARIFS. -->
+    <form class="calc" id="calculateur" data-calc hidden aria-labelledby="t-calc">
+      <h3 class="sous-titre" id="t-calc">Calculez le prix de votre bien</h3>
+      <p class="calc-intro">Décrivez votre bien&nbsp;: le prix des deux formules s’affiche aussitôt.</p>
+      <div class="calc-champs">
+        <div class="calc-champ">
+          <label for="calc-pieces">Nombre de pièces</label>
+          <select id="calc-pieces" name="pieces" data-calc-pieces></select>
+        </div>
+        <div class="calc-champ">
+          <label for="calc-niveaux">Niveaux habitables</label>
+          <select id="calc-niveaux" name="niveaux" data-calc-niveaux></select>
+        </div>
+        <label class="calc-case"><input type="checkbox" name="express" data-calc-express> <span><strong>Express</strong>, en moins de 24&nbsp;h (+&nbsp;CHF&nbsp;20.–)</span></label>
+        <!-- Sélecteur de devise : reste masqué tant que les prix en euros ne sont pas renseignés dans TARIFS.EUR. -->
+        <fieldset class="calc-devise-bloc" data-calc-devise hidden>
+          <legend>Devise</legend>
+          <div class="calc-options">
+            <label><input type="radio" name="calc-devise" value="CHF" checked> CHF</label>
+            <label><input type="radio" name="calc-devise" value="EUR"> EUR</label>
+          </div>
+        </fieldset>
+      </div>
+      <div class="calc-resultats">
+        <div class="calc-res calc-res-essentiel">
+          <p class="calc-res-nom">Essentiel</p>
+          <output class="calc-prix" data-calc-prix="essentiel">CHF&nbsp;50.–</output>
+          <ul class="calc-detail" data-calc-detail="essentiel"></ul>
+          <a class="btn btn-contour calc-bouton" href="#commander" data-formule-choix="essentiel" data-calc-commander="essentiel"><span data-calc-bouton-texte>Choisir</span><span class="visuellement-cache"> Essentiel</span></a>
+        </div>
+        <div class="calc-res calc-res-complet">
+          <p class="calc-res-nom">Complet</p>
+          <output class="calc-prix" data-calc-prix="complet">CHF&nbsp;200.–</output>
+          <ul class="calc-detail" data-calc-detail="complet"></ul>
+          <a class="btn btn-plein calc-bouton" href="#commander" data-formule-choix="complet" data-calc-commander="complet"><span data-calc-bouton-texte>Choisir</span><span class="visuellement-cache"> Complet</span></a>
+        </div>
+      </div>
+      <p class="calc-devis" data-calc-devis hidden>Au-delà de 10 pièces ou de 4 niveaux habitables, nous vous faisons un devis.</p>
+      <p class="visuellement-cache" aria-live="polite" aria-atomic="true" data-calc-annonce></p>
+      <p class="calc-note">Prix indicatif. Le prix final dépend du bien et vous est confirmé avant de commencer.</p>
+      <p class="mention-tva" data-mention-tva></p>
+    </form>
+
+    <ul class="tarifs-notes">
+      <li>Paiement sur facture&nbsp;: TWINT, Revolut, virement bancaire ou facture QR, carte bancaire ou PayPal (par un lien de paiement envoyé avec la facture). Aucun paiement ne se fait sur ce site.</li>
+      <li>Plusieurs biens par mois&nbsp;? Tarif sur demande. <a href="#commander" data-formule-choix="plusieurs">Nous écrire</a></li>
+    </ul>
   </div>
 </section>
 
