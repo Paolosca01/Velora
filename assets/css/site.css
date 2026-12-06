@@ -73,6 +73,11 @@ a:hover { color: var(--mocha); text-decoration-thickness: 2px; }
 }
 .lien-evitement:focus { top: var(--space-2); color: var(--sand); }
 .lien-evitement:focus-visible { outline-color: var(--sand); }
+/* Repli pour Safari < 15.4 (sans :focus-visible) : même contour au focus, mêmes couleurs */
+@supports not selector(:focus-visible) {
+  :focus { outline: var(--focus-width) solid var(--mocha); outline-offset: var(--focus-offset); }
+  .formule-complet :focus, .calc-res-complet :focus, .section-mocha :focus, .pied :focus, .ms-bandeau :focus, .ms-pied :focus, .lien-evitement:focus, .maj :focus { outline-color: var(--sand); }
+}
 
 /* Valeurs à compléter : bien visibles tant qu'elles ne sont pas remplacées */
 .a-valider {
@@ -580,12 +585,14 @@ a:hover { color: var(--mocha); text-decoration-thickness: 2px; }
   }
   .barre-mobile .btn { width: 100%; }
   .barre-mobile.masquee { transform: translateY(110%); }
+  /* .avec-barre : classe posée par le script, repli pour Safari < 15.4 (qui ignore :has) */
+  .avec-barre .pied { padding-bottom: calc(104px + env(safe-area-inset-bottom)); }
   body:has(.barre-mobile) .pied { padding-bottom: calc(104px + env(safe-area-inset-bottom)); }
 }
 
 /* ---------- Pages simples (mentions, confidentialité, conditions, merci, 404) ---------- */
 .page-simple { padding-block: var(--section); }
-.page-simple h1 { font-size: var(--fs-h1); margin-bottom: var(--space-4); overflow-wrap: anywhere; hyphens: auto; }
+.page-simple h1 { font-size: var(--fs-h1); margin-bottom: var(--space-4); overflow-wrap: break-word; overflow-wrap: anywhere; -webkit-hyphens: auto; hyphens: auto; }
 .page-simple h2 { font-size: var(--fs-h3); margin: var(--space-4) 0 var(--space-2); padding-top: var(--space-2); border-top: var(--rule) solid var(--mocha); }
 .page-simple p, .page-simple li { max-width: var(--mesure); }
 .page-simple p + p { margin-top: var(--space-2); }
@@ -659,6 +666,12 @@ a:hover { color: var(--mocha); text-decoration-thickness: 2px; }
   padding: 0; border: var(--rule) solid var(--sand); background: var(--sand); color: var(--mocha);
 }
 .ms-dialogue::backdrop { background: var(--mocha); }
+/* Repli pour Safari < 15.4 (sans <dialog>) : la galerie reste cachée tant qu'elle n'est pas ouverte,
+   puis s'affiche en couche fixe au-dessus d'un fond mocha (classe .galerie-ouverte posée par le script). */
+.ms-dialogue:not([open]) { display: none; }
+.galerie-ouverte { overflow: hidden; }
+.galerie-ouverte::after { content: ""; position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 90; background: var(--mocha); }
+.galerie-ouverte .ms-dialogue[open] { display: block; position: fixed; top: 50%; left: 50%; z-index: 100; margin: 0; overflow: auto; -webkit-transform: translate(-50%, -50%); transform: translate(-50%, -50%); }
 .ms-dialogue img { width: 100%; max-height: calc(100vh - 160px); object-fit: contain; }
 .ms-dialogue figcaption { padding: var(--space-2) var(--space-2) 0; font-size: var(--fs-label); font-weight: 700; letter-spacing: var(--ls-label); text-transform: uppercase; }
 .ms-dialogue-commandes { display: flex; gap: var(--space-1); padding: var(--space-2); }
@@ -687,7 +700,10 @@ a:hover { color: var(--mocha); text-decoration-thickness: 2px; }
 .ms-pied { padding-block: var(--space-4); }
 .ms-pied-interieur { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-1) var(--space-3); }
 .ms-pied { padding-bottom: calc(var(--space-4) + env(safe-area-inset-bottom)); }
-@media (max-width: 899px) { body:has(.barre-mobile) .ms-pied { padding-bottom: calc(104px + env(safe-area-inset-bottom)); } }
+@media (max-width: 899px) {
+  .avec-barre .ms-pied { padding-bottom: calc(104px + env(safe-area-inset-bottom)); }
+  body:has(.barre-mobile) .ms-pied { padding-bottom: calc(104px + env(safe-area-inset-bottom)); }
+}
 
 /* ---------- Page design system (non indexée) ---------- */
 @media (min-width: 900px) { .page-ds .contenu { grid-column: 1 / -1; } }

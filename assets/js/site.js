@@ -99,6 +99,8 @@
   var entete = document.querySelector("[data-entete]");
   var boutonMenu = document.querySelector("[data-menu]");
   var barreMobile = document.querySelector("[data-barre-mobile]");
+  // Repli pour Safari < 15.4 (qui ignore :has) : marge du pied de page sous la barre fixe
+  if (barreMobile) document.body.classList.add("avec-barre");
   function fermerMenu() {
     if (!entete || !boutonMenu) return;
     entete.classList.remove("ouvert");
@@ -459,12 +461,16 @@
 
   /* ---------- Mini-site : galerie ---------- */
   var dialogue = document.querySelector("[data-galerie-dialogue]");
-  if (dialogue && typeof dialogue.showModal === "function") {
+  // Safari < 15.4 n'a pas <dialog> : la galerie s'ouvre alors en couche fixe (voir site.css, .galerie-ouverte).
+  if (dialogue) {
+    var modale = typeof dialogue.showModal === "function";
     var vignettes = Array.prototype.slice.call(document.querySelectorAll("[data-galerie-index]"));
     var grandeImage = dialogue.querySelector("img");
     var source = dialogue.querySelector("source");
     var legende = dialogue.querySelector("figcaption");
+    var boutonFermer = dialogue.querySelector("[data-galerie-fermer]");
     var index = 0;
+    var ouvertPar = null;
     function montrer(i) {
       index = (i + vignettes.length) % vignettes.length;
       var v = vignettes[index];
@@ -473,20 +479,35 @@
       grandeImage.alt = v.querySelector("img").alt;
       legende.textContent = v.dataset.legende + " · " + (index + 1) + " / " + vignettes.length;
     }
+    function ouvrir(i, declencheur) {
+      montrer(i);
+      if (modale) { dialogue.showModal(); return; }
+      ouvertPar = declencheur;
+      dialogue.setAttribute("open", "");
+      document.body.classList.add("galerie-ouverte");
+      boutonFermer.focus();
+    }
+    function fermer() {
+      if (modale) { dialogue.close(); return; }
+      dialogue.removeAttribute("open");
+      document.body.classList.remove("galerie-ouverte");
+      if (ouvertPar) ouvertPar.focus();
+    }
     vignettes.forEach(function (v, i) {
-      v.addEventListener("click", function () { montrer(i); dialogue.showModal(); });
+      v.addEventListener("click", function () { ouvrir(i, v); });
     });
     document.querySelectorAll("[data-galerie-ouvrir]").forEach(function (b) {
-      b.addEventListener("click", function () { montrer(0); dialogue.showModal(); });
+      b.addEventListener("click", function () { ouvrir(0, b); });
     });
-    dialogue.querySelector("[data-galerie-fermer]").addEventListener("click", function () { dialogue.close(); });
+    boutonFermer.addEventListener("click", fermer);
     dialogue.querySelector("[data-galerie-prec]").addEventListener("click", function () { montrer(index - 1); });
     dialogue.querySelector("[data-galerie-suiv]").addEventListener("click", function () { montrer(index + 1); });
     dialogue.addEventListener("keydown", function (e) {
       if (e.key === "ArrowLeft") montrer(index - 1);
       if (e.key === "ArrowRight") montrer(index + 1);
+      if (!modale && (e.key === "Escape" || e.key === "Esc")) fermer();
     });
-    dialogue.addEventListener("click", function (e) { if (e.target === dialogue) dialogue.close(); });
+    dialogue.addEventListener("click", function (e) { if (e.target === dialogue) fermer(); });
   }
 
   /* ---------- Mention TVA sous les prix (vide tant que l'assujettissement n'est pas confirmé) ---------- */
