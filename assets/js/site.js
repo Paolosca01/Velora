@@ -308,7 +308,9 @@
         var texte = r.devis ? t("calcDevis") : formaterPrix(r.total, e.devise);
         var nom = t("formules")[f];
         surDevis = r.devis;
-        if (sorties[f].textContent !== texte) sorties[f].textContent = texte;
+        // Grand prix : espace normale (« CHF » peut passer à la ligne si le texte est très agrandi).
+        var texteGrand = texte.replace(/\u00A0/g, " ");
+        if (sorties[f].textContent !== texteGrand) sorties[f].textContent = texteGrand;
         details[f].textContent = "";
         details[f].hidden = r.devis;
         if (!r.devis) {
