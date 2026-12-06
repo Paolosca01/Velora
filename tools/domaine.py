@@ -1,13 +1,14 @@
 """Applique le domaine définitif du site Velora.
 
 Usage (depuis la racine du dépôt) :
-    python3 tools/domaine.py https://velora-studio.ch
+    python3 tools/domaine.py https://velora.ch
 
 Ce que fait le script (on peut le relancer sans risque, par ex. après tools/pages.py) :
-  - lien canonique sur chaque page indexable ;
+  - lien canonique sur chaque page (sauf 404.html, servie à n'importe quelle adresse) ;
   - og:url et image de partage en adresse complète (exigé par Facebook, LinkedIn, WhatsApp…) ;
   - adresse du site et logo dans les données structurées (JSON-LD) de l'accueil ;
-  - sitemap.xml (pages indexables uniquement) et ligne Sitemap de robots.txt.
+  - sitemap.xml (pages indexables uniquement : ni merci/, ni 404, ni l'exemple fictif) ;
+  - robots.txt (tout est autorisé, moteurs de recherche et assistants IA compris) et llms.txt.
 """
 import json
 import re
@@ -40,8 +41,7 @@ def main():
         s = re.sub(r'\n<link rel="canonical"[^>]*>', "", s)
         s = re.sub(r'\n<meta property="og:url"[^>]*>', "", s)
         ajout = ""
-        if indexable:
-            ajout += f'\n<link rel="canonical" href="{base}{chemin}">'
+        ajout += f'\n<link rel="canonical" href="{base}{chemin}">'
         if 'property="og:title"' in s:
             ajout += f'\n<meta property="og:url" content="{base}{chemin}">'
         s = re.sub(r'(<meta name="description"[^>]*>)', lambda m: m.group(1) + ajout, s, count=1)
@@ -69,11 +69,33 @@ def main():
     print("écrit sitemap.xml")
 
     (RACINE / "robots.txt").write_text(
+        "# Velora : toutes les pages publiques peuvent être explorées et indexées,\n"
+        "# par les moteurs de recherche comme par les assistants IA.\n"
+        "# La page de remerciement et la page 404 portent une balise noindex\n"
+        "# (elles ne sont pas bloquées ici, sinon les robots ne verraient pas cette balise).\n"
         "User-agent: *\n"
-        "Disallow: /statistiques/\n"
+        "Allow: /\n"
+        "\n"
+        "# Robots d'assistants IA, autorisés explicitement (la règle * ci-dessus suffit déjà).\n"
+        "User-agent: GPTBot\n"
+        "User-agent: OAI-SearchBot\n"
+        "User-agent: ChatGPT-User\n"
+        "User-agent: ClaudeBot\n"
+        "User-agent: Claude-SearchBot\n"
+        "User-agent: Claude-User\n"
+        "User-agent: PerplexityBot\n"
+        "User-agent: Google-Extended\n"
+        "User-agent: Applebot-Extended\n"
+        "Allow: /\n"
         "\n"
         f"Sitemap: {base}/sitemap.xml\n", encoding="utf-8")
     print("écrit robots.txt")
+
+    llms = RACINE / "llms.txt"
+    if llms.exists():
+        texte = re.sub(r"https://[a-z0-9.-]+\.[a-z]{2,}/", base + "/", llms.read_text(encoding="utf-8"))
+        llms.write_text(texte, encoding="utf-8")
+        print("mis à jour llms.txt")
 
 
 def json_ld(s, base):
@@ -82,6 +104,7 @@ def json_ld(s, base):
     if not m:
         return s
     donnees = json.loads(m.group(2))
+    donnees["@id"] = base + "/#entreprise"
     donnees["url"] = base + "/"
     donnees["image"] = base + "/assets/img/og-velora.jpg"
     donnees["logo"] = base + "/assets/img/icon-512.png"

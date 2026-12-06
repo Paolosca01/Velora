@@ -1,0 +1,28 @@
+# Velora
+
+> Velora crée des vidéos de visite et des rendus 3D à partir des photos existantes d’un bien immobilier, sans shooting ni déplacement. Petite agence basée en Suisse romande, au service des cantons de Genève, Vaud, Valais, Fribourg, Neuchâtel et du Jura.
+
+Clients : agences immobilières, courtiers, propriétaires de logements de vacances et commerces. Le client envoie le lien de l’annonce ou les photos ; Velora compose le parcours de la caméra, vérifie chaque plan et livre la vidéo et les rendus 3D. Principe : seule la caméra bouge, rien n’est ajouté, effacé ou agrandi. Ce n’est pas une visite à 360°, mais une vidéo lisible sur n’importe quel téléphone.
+
+## Offres (prix fixes par bien)
+
+- Essentiel, CHF 50.– : une vidéo de visite au format annonce 16:9 et des rendus 3D du bien.
+- Complet, CHF 200.– : tout l’Essentiel, plus un mini-site dédié au bien (vidéo, rendus 3D, galerie, chiffres clés, quartier, contact) et la vidéo aux formats 16:9, 9:16 et 30 secondes.
+- Plusieurs biens par mois : tarif sur demande.
+- Paiement : TWINT, virement ou facture QR. Aucun paiement ni compte client sur le site.
+
+## Pages
+
+- [Accueil](https://velora.ch/) : présentation, exemples, tarifs, où publier la vidéo, FAQ, zone desservie
+- [Tarifs](https://velora.ch/#tarifs) : fiche technique des formules Essentiel et Complet
+- [Exemple de mini-site](https://velora.ch/exemple-de-bien/) : bien fictif, pour montrer la formule Complet
+- [Commander ou poser une question](https://velora.ch/#commander) : formulaire de contact
+- [Conditions générales](https://velora.ch/conditions-generales/)
+- [Politique de confidentialité](https://velora.ch/confidentialite/)
+- [Mentions légales](https://velora.ch/mentions-legales/)
+
+## Contact
+
+- E-mail : [À COMPLÉTER]
+- Téléphone : [À COMPLÉTER]
+- Adresse : [À COMPLÉTER], Suisse

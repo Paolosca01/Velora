@@ -1,4 +1,4 @@
-/* Velora — scripts du site (aucune dépendance, aucun cookie). */
+/* Velora — scripts du site (aucune dépendance, aucun cookie, aucun stockage local, aucune mesure d’audience). */
 (function () {
   "use strict";
 
@@ -14,15 +14,13 @@
       pauseLong: "Mettre la vidéo en pause",
       lireLong: "Lire la vidéo",
       envoi: "Envoi en cours…",
-      ok: ["Merci, votre demande est bien arrivée. Nous vous répondons sous ", "[DÉLAI DE RÉPONSE À VALIDER]", "."],
+      ok: "Demande envoyée. Ouverture de la page de confirmation…",
       erreur: ["L’envoi n’a pas fonctionné. Réessayez, ou écrivez-nous à ", "[E-MAIL]", "."],
       limite: ["Plusieurs demandes sont déjà parties depuis cette connexion. Réessayez dans une heure, ou écrivez-nous à ", "[E-MAIL]", "."],
       demoContact: "Exemple : sur un vrai mini-site, ce bouton joint directement le courtier.",
       fermerImage: "Fermer",
       precedente: "Image précédente",
-      suivante: "Image suivante",
-      statsExclure: "Ne plus compter mes visites sur cet appareil",
-      statsInclure: "Compter à nouveau mes visites sur cet appareil"
+      suivante: "Image suivante"
     },
     de: {}
   };
@@ -30,39 +28,6 @@
   function t(cle) {
     var l = TEXTES[langue] || {};
     return l[cle] !== undefined ? l[cle] : TEXTES.fr[cle];
-  }
-
-  /* ---------- Statistiques de visite : sans cookie, sans identifiant, sans service tiers ----------
-     Envoie à stats.php la page vue, le nom du site d'origine et le type d'écran. Rien n'est envoyé
-     si le navigateur demande à ne pas être suivi (Do Not Track, Global Privacy Control),
-     ni sur l'appareil du propriétaire s'il l'a exclu depuis le tableau de bord. */
-  var scriptSite = document.currentScript;
-  var racineSite = null;
-  try { racineSite = scriptSite ? new URL("../../", scriptSite.src) : null; } catch (e) { racineSite = null; }
-  var cleExclusion = "velora-sans-statistiques";
-  function statsExclues() {
-    try { if (window.localStorage.getItem(cleExclusion) === "1") return true; } catch (e) { /* stockage indisponible */ }
-    return navigator.doNotTrack === "1" || window.doNotTrack === "1" || navigator.globalPrivacyControl === true;
-  }
-  function mesurer(evenement) {
-    if (!racineSite || !/^https?:$/.test(location.protocol) || statsExclues()) return;
-    var chemin = location.pathname;
-    if (chemin.indexOf(racineSite.pathname) === 0) chemin = "/" + chemin.slice(racineSite.pathname.length);
-    var origine = "";
-    try { if (document.referrer) { var r = new URL(document.referrer); if (r.host !== location.host) origine = r.hostname; } } catch (e) { origine = ""; }
-    var largeur = window.innerWidth;
-    var donnees = JSON.stringify({
-      p: chemin,
-      r: origine,
-      n: document.referrer && origine === "" ? 0 : 1,
-      e: evenement || "",
-      l: largeur < 760 ? "m" : (largeur < 1100 ? "t" : "d")
-    });
-    var url = new URL("stats.php", racineSite).href;
-    try {
-      if (navigator.sendBeacon && navigator.sendBeacon(url, new Blob([donnees], { type: "text/plain" }))) return;
-      fetch(url, { method: "POST", body: donnees, keepalive: true, headers: { "Content-Type": "text/plain" } }).catch(function () {});
-    } catch (e) { /* la mesure ne doit jamais gêner la visite */ }
   }
 
   var mouvementReduit = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -256,10 +221,11 @@
       if (!okEmail) { email.focus(); return false; }
       return true;
     }
-    // Une fois signalé, un champ est revérifié quand on le quitte, sans déplacer le curseur.
+    // Une fois signalé, un champ est revérifié pendant la saisie : le message disparaît dès que la valeur
+    // est correcte. (Le faire en quittant le champ décalait la page au moment d'un clic, qui était perdu.)
     ["nom", "email"].forEach(function (n) {
       var el = form.elements[n];
-      el.addEventListener("blur", function () {
+      el.addEventListener("input", function () {
         if (el.getAttribute("aria-invalid") === "true") verifierChamp(el);
       });
     });
@@ -276,6 +242,7 @@
     form.addEventListener("submit", function (e) {
       e.preventDefault();
       if (!valider()) return;
+      var envoye = false;
       bouton.disabled = true;
       afficher("", t("envoi"));
       fetch(form.action, {
@@ -288,16 +255,19 @@
         });
       }).then(function (reponse) {
         if (reponse.ok) {
+          // Envoi réussi : page de remerciement (aucune mesure, aucun pixel de conversion).
+          envoye = true;
           afficher("ok", t("ok"));
-          mesurer("demande");
           form.reset();
-          if (horodatage) horodatage.value = String(Date.now());
+          window.location.assign(form.getAttribute("data-merci") || "merci/");
+          return;
         } else {
           afficher("erreur", reponse.statut === 429 ? t("limite") : t("erreur"));
         }
       }).catch(function () {
         afficher("erreur", t("erreur"));
       }).then(function () {
+        if (envoye) return;
         bouton.disabled = false;
         statut.focus();
       });
@@ -352,30 +322,6 @@
       if (e.key === "ArrowRight") montrer(index + 1);
     });
     dialogue.addEventListener("click", function (e) { if (e.target === dialogue) dialogue.close(); });
-  }
-
-  /* ---------- Statistiques : page vue, page introuvable, clics sur « Commander » ---------- */
-  mesurer(document.body.hasAttribute("data-page-introuvable") ? "404" : "");
-  document.addEventListener("click", function (e) {
-    var lien = e.target.closest ? e.target.closest('a[href$="#commander"]') : null;
-    if (lien) mesurer("clic-commander");
-  });
-  var boutonExclusion = document.querySelector("[data-stats-exclusion]");
-  if (boutonExclusion) {
-    var majExclusion = function () {
-      var exclu = false;
-      try { exclu = window.localStorage.getItem(cleExclusion) === "1"; } catch (e) { exclu = false; }
-      boutonExclusion.textContent = exclu ? t("statsInclure") : t("statsExclure");
-      boutonExclusion.setAttribute("aria-pressed", String(exclu));
-    };
-    boutonExclusion.addEventListener("click", function () {
-      try {
-        if (window.localStorage.getItem(cleExclusion) === "1") window.localStorage.removeItem(cleExclusion);
-        else window.localStorage.setItem(cleExclusion, "1");
-      } catch (e) { /* stockage indisponible */ }
-      majExclusion();
-    });
-    majExclusion();
   }
 
   /* ---------- Mini-site : boutons de contact de démonstration ---------- */

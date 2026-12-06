@@ -3,16 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Exemple de mini-site : appartement de 3.5 pièces avec balcon, Lausanne · Velora</title>
-<meta name="description" content="Exemple de mini-site réalisé par Velora pour un bien fictif : visite vidéo, rendus 3D, galerie, chiffres clés, quartier et contact du courtier.">
-<meta property="og:url" content="https://velora-studio.ch/exemple-de-bien/">
+<title>Exemple de mini-site : 3.5 pièces à Lausanne · Velora</title>
+<meta name="description" content="Exemple de mini-site immobilier réalisé par Velora pour un bien fictif à Lausanne : visite vidéo, rendus 3D, galerie, chiffres clés, quartier et contact.">
+<link rel="canonical" href="https://velora.ch/exemple-de-bien/">
+<meta property="og:url" content="https://velora.ch/exemple-de-bien/">
 <meta name="robots" content="noindex, follow">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="fr_CH">
 <meta property="og:site_name" content="Velora">
 <meta property="og:title" content="Exemple de mini-site Velora : appartement de 3.5 pièces, Lausanne">
 <meta property="og:description" content="Un lien unique par bien : visite vidéo, rendus 3D, galerie, chiffres clés et quartier. Bien fictif présenté par Velora.">
-<meta property="og:image" content="https://velora-studio.ch/assets/img/og-velora.jpg">
+<meta property="og:image" content="https://velora.ch/assets/img/og-velora.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -22,13 +23,13 @@
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="manifest" href="../site.webmanifest">
 <link rel="preload" href="../assets/fonts/inter-tight-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../assets/css/site.css?v=3">
-<script src="../assets/js/site.js?v=3" defer></script>
+<link rel="stylesheet" href="../assets/css/site.css?v=4">
+<script src="../assets/js/site.js?v=4" defer></script>
 </head>
 <body class="minisite">
 <a class="lien-evitement" href="#contenu">Aller au contenu</a>
 
-<div class="ms-bandeau">
+<div class="ms-bandeau" role="region" aria-label="Avertissement">
   <div class="wrap ms-bandeau-interieur">
     <p>Exemple — bien fictif présenté par Velora</p>
     <a href="../">Retour au site Velora</a>
@@ -160,13 +161,13 @@
 
 <footer class="ms-pied">
   <div class="wrap ms-pied-interieur">
-    <p>Mini-site réalisé par Velora</p>
-    <a href="../">Retour au site Velora</a>
+    <p>Mini-site réalisé par Velora · <a href="../">Retour au site Velora</a></p>
+    <p class="ms-pied-liens"><a href="../mentions-legales/">Mentions légales</a> · <a href="../confidentialite/">Politique de confidentialité</a> · <a href="../confidentialite/#cookies">Cookies</a> · <a href="../conditions-generales/">Conditions générales</a></p>
   </div>
 </footer>
 
-<div class="barre-mobile" data-barre-mobile>
+<nav class="barre-mobile" data-barre-mobile aria-label="Accès rapide">
   <a class="btn btn-plein" href="#contact">Demander une visite</a>
-</div>
+</nav>
 </body>
 </html>

@@ -1,4 +1,20 @@
+# Velora : toutes les pages publiques peuvent être explorées et indexées,
+# par les moteurs de recherche comme par les assistants IA.
+# La page de remerciement et la page 404 portent une balise noindex
+# (elles ne sont pas bloquées ici, sinon les robots ne verraient pas cette balise).
 User-agent: *
-Disallow: /statistiques/
+Allow: /
 
-Sitemap: https://velora-studio.ch/sitemap.xml
+# Robots d'assistants IA, autorisés explicitement (la règle * ci-dessus suffit déjà).
+User-agent: GPTBot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: ClaudeBot
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: PerplexityBot
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+Allow: /
+
+Sitemap: https://velora.ch/sitemap.xml

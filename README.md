@@ -1,6 +1,6 @@
 # Velora — site vitrine
 
-Site statique (HTML, CSS, JavaScript, sans framework ni service tiers) de Velora : vidéo de visite et rendus 3D réalisés à partir des photos existantes d’un bien, en Suisse romande.
+Site statique (HTML, CSS, JavaScript, sans framework ni service tiers, sans cookie ni statistiques) de Velora : vidéo de visite et rendus 3D réalisés à partir des photos existantes d’un bien, en Suisse romande.
 
 Direction artistique A « Galerie ». Textes : document « Velora — Textes du site (FR) », validé.
 
@@ -11,18 +11,19 @@ Direction artistique A « Galerie ». Textes : document « Velora — Textes du 
 | `index.html` | Page d’accueil (sections 01 à 12) |
 | `exemple-de-bien/` | Exemple de mini-site (bien fictif, non indexé) |
 | `mentions-legales/`, `confidentialite/`, `conditions-generales/` | Pages légales et conditions générales (CGU/CGV) |
-| `merci/` | Confirmation du formulaire quand JavaScript est désactivé |
-| `404.html` | Page introuvable (liens en chemins absolus `/…`) |
+| `merci/` | Page de remerciement, affichée après chaque envoi réussi du formulaire (non indexée) |
+| `404.html` | Page introuvable (liens en chemins absolus `/…`, non indexée) |
 | `contact.php` | Réception du formulaire, envoi par e-mail (PHP), protection anti-spam |
-| `stats.php`, `statistiques/` | Statistiques de visite sans cookie et tableau de bord privé (PHP) |
-| `donnees/` | Créé automatiquement par le serveur (statistiques, limite d’envois). Jamais dans Git, jamais public |
-| `sitemap.xml`, `robots.txt` | Pour les moteurs de recherche (générés par `tools/domaine.py`) |
+| `donnees/` | Créé automatiquement par le serveur (limite d’envois du formulaire). Jamais dans Git, jamais public |
+| `sitemap.xml`, `robots.txt` | Pour les moteurs de recherche et les assistants IA (générés par `tools/domaine.py`) |
+| `llms.txt` | Présentation courte pour les assistants IA (convention récente, facultative) |
 | `favicon.ico`, `site.webmanifest`, `assets/img/icon-*.png`, `apple-touch-icon.png` | Icônes du site |
 | `assets/css/site.css`, `assets/js/site.js` | Style et comportements |
 | `assets/fonts/` | Inter Tight et Instrument Serif, hébergées sur le site (licence OFL incluse) |
 | `assets/img/`, `assets/video/` | Images (AVIF + WebP) et vidéos (MP4 H.264) |
 | `.htaccess` | HTTPS obligatoire, adresse sans `www`, redirections, en-têtes de sécurité (CSP, HSTS), cache, fichiers protégés (Apache / Infomaniak) |
 | `tools/` | Scripts de génération et fichiers sources. **Ne pas mettre en ligne.** |
+| `AUDIT-CONFORMITE.md` | Audit, sources juridiques, valeurs à compléter, points pour le juriste. **Ne pas mettre en ligne.** |
 
 ## Voir le site en local
 
@@ -33,7 +34,7 @@ Pour tester aussi le formulaire :
 php -S localhost:8000
 ```
 
-puis ouvrir http://localhost:8000. Les statistiques ne sont pas enregistrées depuis un fichier ouvert directement (`file:`).
+puis ouvrir http://localhost:8000. Un envoi réussi mène à la page `merci/` (sans `VELORA_DESTINATAIRE` configuré, le formulaire affiche un message d’erreur).
 
 Avant chaque mise en ligne, contrôler les liens internes (pages, ancres, images, vidéos, polices) :
 
@@ -49,44 +50,50 @@ python3 tools/verifier-liens.py
    grep -rn "À VALIDER" --include=*.html --include=*.js .
    ```
 
-   Liste actuelle : délai de livraison, délai de réponse, nombre minimum de photos, nombre de retouches incluses et délai pour les demander, durée de la vidéo, TVA (statut et mention sur les prix), moment du paiement, conditions d’annulation, conditions de cession des droits, ville, e-mail, téléphone, N° IDE, forme juridique, nom et adresse de l’éditeur, hébergeur, outil d’IA et pays de traitement, durées de conservation (demandes et statistiques), date de publication, phrase sur les rendus 3D (« Ce qu’aucune photo ne montre reste neutre »).
-   Le message de confirmation du formulaire est aussi dans `assets/js/site.js` (objet `TEXTES`).
-2. **Configurer `contact.php`** : renseigner `VELORA_DESTINATAIRE` (adresse qui reçoit les demandes) et `VELORA_EXPEDITEUR` (adresse du domaine du site, par ex. `site@velora-studio.ch`). Tant qu’elles sont vides, le formulaire affiche un message d’erreur.
-3. **Mot de passe des statistiques** : choisir un mot de passe, calculer son empreinte et la coller dans `STATS_MOT_DE_PASSE_HASH`, en haut de `statistiques/index.php`. Le mot de passe lui-même n’est écrit nulle part.
+   Les coordonnées de l’entreprise sont marquées `[À COMPLÉTER]` (pages légales, données structurées de `index.html`, `llms.txt`) :
 
    ```bash
-   php -r 'echo password_hash("votre-mot-de-passe", PASSWORD_DEFAULT), "\n";'
+   grep -rn "À COMPLÉTER" --include=*.html --include=*.txt .
    ```
 
-   Identifiant : `velora`. Tant que l’empreinte est vide, le tableau de bord reste fermé.
-4. **Remplacer les vidéos provisoires** (voir plus bas).
-5. **Contrôle juridique** : Mentions légales, Confidentialité et Conditions générales sont des projets. Les faire relire par un juriste avant la mise en ligne.
+   Liste actuelle : délai de livraison, délai de réponse, nombre minimum de photos, nombre de retouches incluses et délai pour les demander, durée de la vidéo, TVA (statut et mention sur les prix), moment du paiement, conditions d’annulation et de remboursement, conditions de cession des droits, ville, e-mail, téléphone, N° IDE, registre du commerce, forme juridique, nom et adresse de l’éditeur, hébergeur, messagerie, outil d’IA et pays de traitement, durées de conservation, phrase sur les rendus 3D (« Ce qu’aucune photo ne montre reste neutre »).
+   Les messages d’erreur du formulaire sont dans `assets/js/site.js` (objet `TEXTES`). La date « Dernière mise à jour » des pages légales est la constante `MISE_A_JOUR` de `tools/pages.py`.
+2. **Configurer `contact.php`** : renseigner `VELORA_DESTINATAIRE` (adresse qui reçoit les demandes) et `VELORA_EXPEDITEUR` (adresse du domaine du site, par ex. `site@velora.ch`). Tant qu’elles sont vides, le formulaire affiche un message d’erreur.
+3. **Remplacer les vidéos provisoires** (voir plus bas).
+4. **Contrôle juridique** : Mentions légales, Confidentialité et Conditions générales sont des projets. Les faire relire par un juriste avant la mise en ligne.
 
 ## Mise en ligne
 
-**Infomaniak (recommandé, PHP disponible)** : envoyer à la racine du site tout le contenu du dépôt **sauf** `tools/`, `README.md`, `.git/` et `.gitignore`. Le fichier `.htaccess` doit être envoyé (fichier caché). Activer le certificat SSL (Let’s Encrypt, gratuit) dans la console Infomaniak **avant** d’envoyer `.htaccess` : il impose le HTTPS.
-Lors des mises à jour suivantes, ne pas écraser ni supprimer le dossier `donnees/` sur le serveur (statistiques et limite d’envois).
+**Infomaniak (recommandé, PHP disponible)** : envoyer à la racine du site tout le contenu du dépôt **sauf** `tools/`, `README.md`, `AUDIT-CONFORMITE.md`, `.git/` et `.gitignore` (sur Netlify ou Vercel, ne pas publier non plus ces fichiers). Le fichier `.htaccess` doit être envoyé (fichier caché). Activer le certificat SSL (Let’s Encrypt, gratuit) dans la console Infomaniak **avant** d’envoyer `.htaccess` : il impose le HTTPS.
+Lors des mises à jour suivantes, ne pas écraser ni supprimer le dossier `donnees/` sur le serveur (limite d’envois du formulaire).
 
-**Netlify ou Vercel** : le site s’affiche, mais `contact.php` et les statistiques ne fonctionnent pas (pas de PHP) et `.htaccess` est ignoré. Il faudra un autre moyen de recevoir le formulaire et recopier les en-têtes de sécurité dans la configuration de l’hébergeur.
+**Netlify ou Vercel** : le site s’affiche, mais `contact.php` ne fonctionne pas (pas de PHP) et `.htaccess` est ignoré. Il faudra recevoir le formulaire autrement et recopier les en-têtes de sécurité dans la configuration de l’hébergeur :
 
-Après chaque modification de `site.css` ou `site.js`, augmenter le numéro `?v=3` dans toutes les pages, `tools/pages.py` et `statistiques/index.php` compris (cache navigateur d’un an).
+- *Netlify* : Netlify Forms. Dans `index.html`, remplacer `action="contact.php"` par `action="/merci/"`, ajouter `name="commande" data-netlify="true" netlify-honeypot="site_web"` sur la balise `<form>`, et un champ caché `<input type="hidden" name="form-name" value="commande">`. Dans `site.js`, l’envoi doit alors se faire vers `/` en `application/x-www-form-urlencoded` (voir la documentation « Submit HTML forms with AJAX »). Les demandes sont alors stockées chez Netlify (États-Unis) : **mettre à jour la politique de confidentialité** (destinataires, pays, garanties).
+- *Vercel* : pas de formulaire intégré. Il faut un service tiers ou une fonction serveur avec un service d’envoi d’e-mails ; même remarque pour la politique de confidentialité.
+
+Après chaque modification de `site.css` ou `site.js`, augmenter le numéro `?v=4` dans toutes les pages et dans `tools/pages.py` (cache navigateur d’un an).
 
 ### Domaine
 
-Le domaine `https://velora-studio.ch` est déjà appliqué (lien canonique, `og:url`, image de partage en adresse complète, données structurées, `sitemap.xml`, `robots.txt`). En cas de changement de domaine, ou après avoir régénéré les pages simples avec `tools/pages.py` :
+Le domaine `https://velora.ch` est déjà appliqué (lien canonique, `og:url`, image de partage en adresse complète, données structurées, `sitemap.xml`, `robots.txt`, `llms.txt`). En cas de changement de domaine, ou après avoir régénéré les pages simples avec `tools/pages.py` :
 
 ```bash
-python3 tools/domaine.py https://velora-studio.ch
+python3 tools/domaine.py https://velora.ch
 ```
 
-Après la mise en ligne, déclarer `https://velora-studio.ch/sitemap.xml` dans Google Search Console.
+Après la mise en ligne, déclarer `https://velora.ch/sitemap.xml` dans Google Search Console et Bing Webmaster Tools.
 
 ### Redirections et liens cassés
 
-- `http://` et `www.` mènent à `https://velora-studio.ch` ; `/index.html` mène à `/`.
+- `http://` et `www.` mènent à `https://velora.ch` ; `/index.html` mène à `/`.
 - Adresses courtes déjà prévues : `/cgu`, `/cgv`, `/conditions` → Conditions générales ; `/contact`, `/commander` → formulaire ; `/confidentialite.html` etc. → page correspondante.
 - Pour une page renommée ou supprimée, ajouter une ligne dans `.htaccess` (modèle en commentaire).
-- Toute autre adresse inconnue affiche `404.html` (code 404). Les adresses introuvables demandées par les visiteurs apparaissent dans le tableau de bord des statistiques, rubrique « Pages introuvables ».
+- Toute autre adresse inconnue affiche `404.html` avec un vrai code 404 :
+  - *Infomaniak* (Apache) : ligne `ErrorDocument 404 /404.html` de `.htaccess`, déjà en place ;
+  - *Netlify* : rien à régler, un `404.html` à la racine est utilisé automatiquement ;
+  - *Vercel* : rien à régler, un `404.html` à la racine est utilisé automatiquement.
+  Contrôle après la mise en ligne : `curl -sI https://velora.ch/nimporte-quoi` doit afficher `404`.
 
 ## Vidéos
 
@@ -126,13 +133,9 @@ Les vidéos ne démarrent qu’une fois la page chargée (accueil) ou visibles �
 
 ## Respect de la vie privée
 
-Aucun cookie, aucune police ni script externe : **aucun bandeau de consentement n’est donc nécessaire**. La politique de sécurité (CSP) de `.htaccess` bloque tout contenu tiers, sauf un éventuel lecteur `youtube-nocookie.com`, prévu pour être chargé uniquement au clic. Ajouter un outil tiers (Google Analytics, pixel publicitaire, carte Google, vidéo YouTube intégrée d’office…) obligerait à ajouter un bandeau de consentement et à mettre à jour la politique de confidentialité.
+Aucun cookie, aucun stockage dans le navigateur, aucune statistique de visite, aucune police ni script externe : **aucune bannière de consentement n’est donc nécessaire**. La politique de sécurité (CSP) de `.htaccess` bloque tout contenu tiers, sauf un éventuel lecteur `youtube-nocookie.com` (aucun n’est intégré aujourd’hui ; s’il l’est un jour, il doit se charger uniquement au clic). Ajouter un outil tiers (Google Analytics, pixel publicitaire, carte Google, vidéo YouTube intégrée d’office…) obligerait à revoir la question du consentement et à mettre à jour la politique de confidentialité.
 
-### Statistiques de visite
-
-`assets/js/site.js` envoie à `stats.php`, à chaque page vue : le chemin de la page, le nom du site d’origine (ex. `google.com`), si c’est une arrivée depuis l’extérieur, le type d’écran (mobile, tablette, ordinateur) et trois événements (`clic-commander`, `demande`, `404`). `stats.php` n’enregistre que des **totaux par jour** dans `donnees/statistiques/AAAA-MM.json` : ni adresse IP, ni identifiant, ni cookie. Les robots et les navigateurs qui demandent à ne pas être suivis (Do Not Track, Global Privacy Control) ne sont pas comptés.
-
-Tableau de bord : `https://velora-studio.ch/statistiques/` (mot de passe, voir « Avant la mise en ligne »). Le bouton « Ne plus compter mes visites sur cet appareil » exclut vos propres appareils.
+Statistiques : aucune pour l’instant. Les statistiques internes (`stats.php`, `statistiques/`) de la version précédente ont été retirées (récupérables dans l’historique Git, commit `edc72b4`). Si un jour il en faut, préférer un outil sans cookie (Plausible ou Umami) et mettre à jour la politique de confidentialité.
 
 ### Anti-spam du formulaire
 

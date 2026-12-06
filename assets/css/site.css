@@ -163,7 +163,7 @@ sup { font-size: .6em; line-height: 0; }
 .btn-plein:hover { background: var(--or); border-color: var(--or); color: var(--blanc); }
 .btn-contour { background: transparent; color: var(--encre); }
 .btn-contour:hover { background: var(--encre); color: var(--papier); }
-.lien-fleche { color: var(--encre); font-weight: 500; text-decoration: underline; text-underline-offset: .3em; }
+.lien-fleche { color: var(--encre); font-weight: 500; text-decoration: underline; text-underline-offset: .3em; padding-block: 3px; }
 .lien-fleche::after { content: " →"; }
 .lien-fleche:hover { color: var(--or); }
 
@@ -266,7 +266,7 @@ sup { font-size: .6em; line-height: 0; }
 .comp-aide, .comp-bascule { display: none; }
 .comp-pause {
   display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 14px;
-  background: transparent; border: 1px solid var(--trait); cursor: pointer; font-size: .875rem; font-weight: 500;
+  background: transparent; border: 1px solid var(--pierre); cursor: pointer; font-size: .875rem; font-weight: 500;
 }
 .comp-pause:hover { border-color: var(--encre); }
 .icone-pause, .icone-lecture { width: 12px; height: 12px; flex: none; }
@@ -494,6 +494,7 @@ sup { font-size: .6em; line-height: 0; }
 .pied-marque img { width: 96px; height: 96px; }
 .pied-infos { display: grid; gap: 4px; color: var(--gris-pied); font-size: .9375rem; }
 .pied-liens { margin-top: 8px; }
+.pied-liens a, .ms-pied-liens a { white-space: nowrap; }
 .pied-signature { font-size: clamp(1.75rem, 3vw, 2.25rem); line-height: 1.05; font-weight: 500; letter-spacing: -.02em; }
 .pied-signature em { color: var(--or-clair); }
 .pied-copyright { font-size: .8125rem; color: var(--gris-pied); border-top: 1px solid #2A2620; padding-top: 20px; }
@@ -508,6 +509,8 @@ sup { font-size: .6em; line-height: 0; }
     transition: transform var(--t) var(--courbe);
   }
   .barre-mobile .btn { width: 100%; }
+  /* Un élément qui reçoit le focus au clavier ne doit pas passer sous la barre fixe (WCAG 2.4.11). */
+  html { scroll-padding-bottom: 96px; }
   .barre-mobile.masquee { transform: translateY(110%); }
   body:has(.barre-mobile) .pied { padding-bottom: 104px; }
 }
@@ -523,13 +526,23 @@ sup { font-size: .6em; line-height: 0; }
 .page-simple ul li::before { content: ""; position: absolute; left: 0; top: .7em; width: 8px; height: 1px; background: var(--or); }
 .page-simple .contenu { grid-column: 1 / -1; }
 .page-simple .page-retour { margin-top: 32px; }
+.page-simple .maj { margin: -24px 0 32px; font-size: .9375rem; color: var(--pierre); }
+.page-simple .chapeau { margin-bottom: 8px; }
+.page-simple ol.liste-numerotee { display: grid; gap: 8px; list-style: decimal; padding-left: 1.4em; }
+.page-simple ol.liste-numerotee li { max-width: 46em; color: var(--pierre); padding-left: 4px; }
+.page-simple ol.liste-numerotee li::marker { color: var(--or); font-weight: 600; }
+.page-simple ol + p { margin-top: 16px; }
+.page-simple ul.liens-utiles { margin-top: 32px; gap: 4px; }
+.page-simple ul.liens-utiles li { padding-left: 0; }
+.page-simple ul.liens-utiles li::before { content: none; }
+.page-simple ul.liens-utiles a { display: inline-block; padding: 8px 0; }
 @media (min-width: 900px) { .page-simple .contenu { grid-column: 3 / span 8; } }
 
 /* ---------- Mini-site d'exemple ---------- */
 .ms-bandeau { background: var(--encre); color: var(--papier); font-size: .8125rem; }
 .ms-bandeau-interieur { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 24px; min-height: 40px; padding-block: 8px; }
 .ms-bandeau p { letter-spacing: .08em; text-transform: uppercase; font-weight: 500; }
-.ms-bandeau a { color: var(--papier); }
+.ms-bandeau a { color: var(--papier); display: inline-block; padding-block: 4px; }
 .ms-bandeau a:hover { color: var(--or-clair); }
 .ms-bandeau :focus-visible { outline-color: var(--or-clair); }
 .ms-entete { position: sticky; top: 0; z-index: 50; background: var(--blanc); border-bottom: 1px solid var(--trait); }
@@ -631,22 +644,8 @@ sup { font-size: .6em; line-height: 0; }
 .ms-pied a { color: var(--papier); }
 .ms-pied a:hover { color: var(--or-clair); }
 .ms-pied :focus-visible { outline-color: var(--or-clair); }
+.ms-pied-liens { color: var(--gris-pied); }
 @media (max-width: 899px) { body:has(.barre-mobile) .ms-pied { padding-bottom: 104px; } }
-
-/* ---------- Tableau de bord des statistiques (privé) ---------- */
-.stats .page-simple h1 { margin-bottom: 16px; }
-.stats-periodes { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-bottom: 8px; font-weight: 500; }
-.stats-periodes strong { color: var(--or); }
-.stats-resume { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--gouttiere); margin-top: 24px; border-top: 1px solid var(--encre); }
-@media (min-width: 900px) { .stats-resume { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
-.stats-resume > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; padding: 14px 0; border-bottom: 1px solid var(--trait); }
-.stats-resume dt { font-size: .875rem; color: var(--pierre); }
-.stats-resume dd { font-size: clamp(1.5rem, 3vw, 2.25rem); font-weight: 500; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
-.stats-table { width: 100%; max-width: 46em; border-collapse: collapse; background: var(--blanc); border-top: 1px solid var(--encre); font-size: .9375rem; }
-.stats-table th, .stats-table td { text-align: left; padding: 8px 12px 8px 0; border-bottom: 1px solid var(--trait); font-weight: 400; overflow-wrap: anywhere; }
-.stats-table thead th { font-size: .75rem; letter-spacing: .1em; text-transform: uppercase; color: var(--pierre); font-weight: 500; }
-.stats-table td { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.stats-table thead th + th { text-align: right; }
 
 /* ---------- Mouvement réduit ---------- */
 @media (prefers-reduced-motion: reduce) {
