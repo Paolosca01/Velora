@@ -39,11 +39,14 @@
   --font-text: "Archivo", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
 
   /* ---------- Tailles de texte ---------- */
-  --fs-hero: clamp(56px, 18vw, 200px);     /* titre géant (H1 de l'accueil) */
-  --fs-h1: clamp(48px, 11vw, 136px);       /* titre des pages simples */
-  --fs-h2: clamp(40px, 8vw, 104px);        /* titres de section */
-  --fs-h3: clamp(24px, 3vw, 32px);         /* sous-titres (Anton) */
-  --fs-lead: clamp(18px, 1.6vw, 22px);     /* chapeau */
+  /* Échelle proportionnelle à l'écran : chaque niveau est environ 1.5 à 2 fois le suivant,
+     le titre de section reste à 4.5 fois le texte au plus (80 px pour 18 px). */
+  --fs-hero: clamp(56px, 18vw, 160px);     /* titre géant (H1 de l'accueil) */
+  --fs-h1: clamp(44px, 8vw, 96px);         /* titre des pages simples, promesse */
+  --fs-h2: clamp(40px, 5.6vw, 80px);       /* titres de section */
+  --fs-h3: clamp(24px, 2.2vw, 32px);       /* sous-titres (Anton) */
+  --fs-lead: clamp(18px, 1.4vw, 20px);     /* chapeau */
+  --fs-text: 18px;                         /* texte principal des sections */
   --fs-body: 16px;                         /* texte courant, jamais moins */
   --fs-label: 13px;                        /* étiquettes en capitales */
   --fs-label-small: 12px;
@@ -52,13 +55,15 @@
   --ls-display: -.005em;                   /* lettres serrées */
   --ls-label: .08em;
 
-  /* ---------- Espacements (échelle de 8) ---------- */
+  /* ---------- Espacements : une seule échelle (8, 16, 24, 40, 64, 104) ---------- */
   --space-1: 8px;
   --space-2: 16px;
   --space-3: 24px;
   --space-4: 40px;
   --space-5: 64px;
   --space-6: 104px;
+  --section: var(--space-5);  /* marge verticale de chaque section : 64 px sur mobile, 104 px dès 900 px */
+  --bloc: var(--space-4);     /* entre l'introduction d'une section et son contenu : 40 px, puis 64 px */
 
   /* ---------- Formes ---------- */
   --radius: 0;
@@ -69,14 +74,15 @@
   /* ---------- Mise en page ---------- */
   --marge: clamp(16px, 5vw, 64px);
   --gouttiere: clamp(16px, 2vw, 24px);
-  --mesure: 32em;         /* largeur maximale d'un bloc de texte : 60 à 75 caractères par ligne */
-  --max: 1440px;
+  --mesure: 30em;         /* largeur maximale d'un bloc de texte : 60 à 75 caractères par ligne */
+  --contenu: 1200px;      /* largeur maximale du contenu, marges non comprises */
   --entete: 64px;
   --t-court: 160ms;
   --t: 280ms;
   --courbe: cubic-bezier(.2, .7, .2, 1);
 }
-/* Sur grand écran, le titre géant suit 14vw (plafonné à 200 px) pour laisser la place au sujet détouré. */
+/* Sur grand écran, le titre géant suit 11vw (plafonné à 160 px) pour laisser la place au sujet détouré
+   et garder le bouton principal dans le premier écran. */
 @media (min-width: 900px) {
-  :root { --fs-hero: clamp(56px, 14vw, 200px); }
+  :root { --fs-hero: clamp(56px, 11.5vw, 160px); --section: var(--space-6); --bloc: var(--space-5); }
 }

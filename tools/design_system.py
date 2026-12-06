@@ -51,11 +51,12 @@ CONTENU = f'''      <p class="num">Velora · Design system · Page non indexée<
         <caption class="visuellement-cache">Échelle typographique</caption>
         <thead><tr><th scope="col">Jeton</th><th scope="col">Valeur</th><th scope="col">Usage</th></tr></thead>
         <tbody>
-          <tr><td><code>--fs-hero</code></td><td>clamp(56px, 18vw, 200px) · dès 900&nbsp;px&nbsp;: 14vw</td><td>Titre géant de l’accueil, promesse</td></tr>
-          <tr><td><code>--fs-h1</code></td><td>clamp(48px, 11vw, 136px)</td><td>Titre des pages simples</td></tr>
-          <tr><td><code>--fs-h2</code></td><td>clamp(40px, 8vw, 104px)</td><td>Titres de section</td></tr>
-          <tr><td><code>--fs-h3</code></td><td>clamp(24px, 3vw, 32px)</td><td>Sous-titres en Anton</td></tr>
-          <tr><td><code>--fs-lead</code></td><td>clamp(18px, 1.6vw, 22px)</td><td>Chapeau</td></tr>
+          <tr><td><code>--fs-hero</code></td><td>clamp(56px, 18vw, 160px) · dès 900&nbsp;px&nbsp;: 11.5vw</td><td>Titre géant de l’accueil</td></tr>
+          <tr><td><code>--fs-h1</code></td><td>clamp(44px, 8vw, 96px)</td><td>Titre des pages simples, promesse</td></tr>
+          <tr><td><code>--fs-h2</code></td><td>clamp(40px, 5.6vw, 80px)</td><td>Titres de section (4.5 fois le texte au plus)</td></tr>
+          <tr><td><code>--fs-h3</code></td><td>clamp(24px, 2.2vw, 32px)</td><td>Sous-titres en Anton</td></tr>
+          <tr><td><code>--fs-lead</code></td><td>clamp(18px, 1.4vw, 20px)</td><td>Chapeau</td></tr>
+          <tr><td><code>--fs-text</code></td><td>18px</td><td>Texte principal des sections</td></tr>
           <tr><td><code>--fs-body</code></td><td>16px</td><td>Texte courant (minimum)</td></tr>
           <tr><td><code>--fs-label</code> · <code>--fs-label-small</code></td><td>13px · 12px</td><td>Étiquettes en capitales</td></tr>
         </tbody>
@@ -70,6 +71,7 @@ CONTENU = f'''      <p class="num">Velora · Design system · Page non indexée<
         <li><span class="ds-barre ds-e5"></span><code>--space-5</code> 64&nbsp;px</li>
         <li><span class="ds-barre ds-e6"></span><code>--space-6</code> 104&nbsp;px</li>
       </ul>
+      <p>Une seule échelle d’espacement, sans autre valeur. Marge verticale de chaque section&nbsp;: <code>--section</code> (64&nbsp;px sur mobile, 104&nbsp;px dès 900&nbsp;px). Entre l’introduction d’une section et son contenu&nbsp;: <code>--bloc</code> (40&nbsp;px, puis 64&nbsp;px). Largeur du contenu&nbsp;: 1200&nbsp;px au plus (<code>--contenu</code>). Blocs de texte&nbsp;: <code>--mesure</code> (30&nbsp;em), soit 60 à 75 caractères par ligne. Images d’une même grille&nbsp;: même ratio.</p>
       <p>Angles droits partout (<code>--radius: 0</code>). Filets de 1&nbsp;px en mocha (<code>--rule</code>), en sable sur les sections mocha. Aucune ombre.</p>
 
       <h2 id="ds-composants">04 / 07 · Boutons, liens et focus</h2>
