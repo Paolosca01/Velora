@@ -23,6 +23,8 @@ Identité visuelle (décembre 2026) : 3 couleurs (sable, mocha, terre cuite), 3 
 | `assets/img/` | Images (AVIF + WebP), cartes (SVG), image de partage |
 | `_headers`, `_redirects` | Netlify : en-têtes de sécurité (CSP, HSTS…) et redirections (`/cgu`, `/contact`…) |
 | `tools/` | Scripts de génération et fichiers sources. **Ne pas mettre en ligne.** |
+| `docs/` | Mise en ligne et tests sur téléphone, plan de l’étape 2 (stores). **Ne pas mettre en ligne.** |
+| `livraison/` | Dossier et .zip à glisser dans Netlify, produits par `tools/preparer-netlify.py` (hors Git) |
 
 ## Voir le site en local
 
