@@ -39,9 +39,9 @@ def page(chemin, base, titre, description, contenu, robots=None, corps_attr="", 
 <link rel="manifest" href="{base}manifest.webmanifest">
 <link rel="preload" href="{base}assets/fonts/anton-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="{base}assets/fonts/archivo-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="{base}assets/css/tokens.css?v=5">
-<link rel="stylesheet" href="{base}assets/css/site.css?v=5">
-<script src="{base}assets/js/site.js?v=5" defer></script>
+<link rel="stylesheet" href="{base}assets/css/tokens.css?v=6">
+<link rel="stylesheet" href="{base}assets/css/site.css?v=6">
+<script src="{base}assets/js/site.js?v=6" defer></script>
 </head>
 <body{corps_attr}>
 <a class="lien-evitement" href="#contenu">Aller au contenu</a>

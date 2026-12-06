@@ -62,7 +62,7 @@ Le domaine `velora-studio.ch` est acheté chez Infomaniak et relié à Netlify ;
 
 Formules Netlify à crédits (comptes créés depuis le 4 septembre 2025) : le formulaire est gratuit et illimité, mais chaque mise en ligne en production consomme 15 crédits sur les 300 du plan Free (et la bande passante 20 crédits par Go). Regrouper les modifications avant de redéployer. Sur un ancien plan Free/Starter : 100 envois de formulaire par mois.
 
-Après chaque modification de `tokens.css`, `site.css` ou `site.js`, augmenter le numéro `?v=5` dans toutes les pages, `tools/pages.py` et `sw.js` compris.
+Les numéros `?v=6` des CSS et JS sont remplacés automatiquement, au moment de préparer le dossier Netlify, par l’empreinte de chaque fichier (et la version du cache de l’app par l’empreinte du site) : rien à changer à la main. Toujours passer par `tools/preparer-netlify.py`.
 
 ### Domaine
 

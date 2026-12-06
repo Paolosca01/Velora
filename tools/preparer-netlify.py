@@ -11,9 +11,13 @@ Ce que fait le script :
   - copie uniquement les fichiers du site (sans tools/, README.md, .git…) ;
   - écrit dans sw.js un numéro de version calculé sur le contenu du site : à chaque changement,
     l'app installée détecte la nouvelle version et propose « Mettre à jour » ;
+  - remplace chaque « ?v=… » des CSS et JS (pages et sw.js) par l'empreinte du fichier : un fichier
+    modifié change d'adresse, donc l'app déjà installée ne peut jamais mélanger une page neuve
+    avec une ancienne feuille de style gardée en cache (oubli du numéro ?v= impossible) ;
   - contrôle les liens internes avant de préparer le dossier.
 """
 import hashlib
+import re
 import shutil
 import subprocess
 import sys
@@ -24,6 +28,9 @@ RACINE = Path(__file__).resolve().parent.parent
 LIVRAISON = RACINE / "livraison"
 DOSSIER = LIVRAISON / "velora-netlify"
 ARCHIVE = LIVRAISON / "velora-netlify.zip"
+
+# CSS et JS appelés avec un numéro de version : assets/css/site.css?v=6, ../assets/js/site.js?v=6…
+RE_VERSIONNE = re.compile(r"(assets/(?:css|js)/[A-Za-z0-9._-]+\.(?:css|js))\?v=[A-Za-z0-9]+")
 
 EXCLUS = {".git", ".gitignore", ".github", "tools", "docs", "README.md", "livraison", "node_modules", "__pycache__",
           ".DS_Store", "Thumbs.db"}
@@ -55,6 +62,26 @@ def main():
         cible = DOSSIER / relatif
         cible.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(RACINE / relatif, cible)
+
+    # Version de chaque CSS / JS = empreinte de son contenu, dans toutes les pages et dans sw.js.
+    empreintes = {}
+
+    def versionner(m):
+        chemin = m.group(1)
+        if chemin not in empreintes:
+            source = RACINE / chemin
+            if not source.is_file():
+                sys.exit(f"Fichier introuvable : {chemin}")
+            empreintes[chemin] = hashlib.sha256(source.read_bytes()).hexdigest()[:10]
+        return f"{chemin}?v={empreintes[chemin]}"
+
+    for fichier in [*DOSSIER.rglob("*.html"), DOSSIER / "sw.js"]:
+        avant = fichier.read_text(encoding="utf-8")
+        apres = RE_VERSIONNE.sub(versionner, avant)
+        if apres != avant:
+            fichier.write_text(apres, encoding="utf-8")
+    for chemin, v in sorted(empreintes.items()):
+        print(f"  {chemin}?v={v}")
 
     sw = DOSSIER / "sw.js"
     texte = sw.read_text(encoding="utf-8")

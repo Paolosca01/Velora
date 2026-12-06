@@ -6,8 +6,9 @@
    - Caches versionnés : à l'activation d'une nouvelle version, les anciens caches sont supprimés.
    - Mise à jour : la nouvelle version attend que la page la demande (bandeau « Mettre à jour »).
 
-   VERSION est remplacée automatiquement à chaque préparation du dossier Netlify (tools/preparer-netlify.py).
-   Si les numéros ?v= changent dans les pages, les changer aussi dans FICHIERS. */
+   VERSION est remplacée automatiquement à chaque préparation du dossier Netlify (tools/preparer-netlify.py),
+   qui remplace aussi chaque « ?v=… » des CSS et JS (ici et dans les pages) par l'empreinte du fichier :
+   un fichier modifié change d'adresse, l'ancienne copie en cache n'est donc jamais servie avec une page neuve. */
 "use strict";
 
 const VERSION = "dev";
@@ -29,9 +30,9 @@ const PAGES = [
   "offline.html"
 ];
 const FICHIERS = [
-  "assets/css/tokens.css?v=5",
-  "assets/css/site.css?v=5",
-  "assets/js/site.js?v=5",
+  "assets/css/tokens.css?v=6",
+  "assets/css/site.css?v=6",
+  "assets/js/site.js?v=6",
   "assets/fonts/anton-latin-400-normal.woff2",
   "assets/fonts/archivo-latin-wght-normal.woff2",
   "assets/fonts/herr-von-muellerhoff-latin-400-normal.woff2",
