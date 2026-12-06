@@ -16,7 +16,7 @@
       lireLong: "Lire la vidéo",
       envoi: "Envoi en cours…",
       ok: "Merci, votre demande est bien arrivée. Nous vous répondons en moins de 24 h.",
-      erreur: ["L’envoi n’a pas fonctionné. Réessayez, ou écrivez-nous à ", "[E-MAIL À COMPLÉTER]", "."],
+      erreur: "L’envoi n’a pas fonctionné. Réessayez, ou écrivez-nous à contact@velora-studio.ch.",
       horsLigne: "Vous êtes hors ligne : votre demande n’a pas pu être envoyée. Réessayez une fois connecté.",
       majTexte: "Nouvelle version disponible",
       majBouton: "Mettre à jour",

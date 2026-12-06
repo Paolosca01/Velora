@@ -81,7 +81,7 @@ def page(chemin, base, titre, description, contenu, robots=None, corps_attr="", 
     <div class="pied-infos">
       <p>Vidéo de visite et plans 3D, à partir des photos de votre bien.</p>
       <p>Lausanne · Suisse romande</p>
-      <p>{av("[E-MAIL À COMPLÉTER]")} · {av("[TÉLÉPHONE À COMPLÉTER]")}</p>
+      <p>contact@velora-studio.ch · {av("[TÉLÉPHONE À COMPLÉTER]")}</p>
       <p>{av("[N° IDE À COMPLÉTER]")}</p>
       <p class="pied-liens"><a href="{base}mentions-legales/">Mentions légales</a> · <a href="{base}confidentialite/">Politique de confidentialité</a> · <a href="{base}conditions-generales/">Conditions générales</a></p>
 {installer(base)}
@@ -124,7 +124,7 @@ def sections(items):
 # ---------------------------------------------------------------- Mentions légales
 mentions = '      <h1>Mentions légales</h1>\n' + sections([
     ("Éditeur", f'Velora, {av("[FORME JURIDIQUE À COMPLÉTER : raison individuelle ou Sàrl]")}, {av("[PRÉNOM NOM À COMPLÉTER]")}, {av("[ADRESSE À COMPLÉTER]")}, Lausanne, Suisse.'),
-    ("Contact", f'{av("[E-MAIL À COMPLÉTER]")} · {av("[TÉLÉPHONE À COMPLÉTER]")}'),
+    ("Contact", f'contact@velora-studio.ch · {av("[TÉLÉPHONE À COMPLÉTER]")}'),
     ("IDE et TVA", f'{av("[N° IDE À COMPLÉTER]")} · {av("[TVA : ASSUJETTISSEMENT À CONFIRMER]")}'),
     ("Hébergeur", "Netlify, Inc., 101 2nd Street, San Francisco, CA 94105, États-Unis."),
     ("Visuels", "Les visuels marqués « Exemple » sont des réalisations de démonstration, pas des projets clients. Les vidéos d’exemple seront ajoutées dès qu’elles existeront."),
@@ -145,7 +145,7 @@ mentions = '      <h1>Mentions légales</h1>\n' + sections([
 # Netlify Forms (https://docs.netlify.com/manage/forms/ : filtre Akismet, messages gardés jusqu'à leur suppression).
 # Messagerie : Infomaniak Network SA, Rue Eugène-Marziano 25, 1227 Les Acacias (GE) (mentions légales d'Infomaniak).
 confidentialite = '      <h1>Politique de confidentialité</h1>\n      <p>Cette politique suit la loi fédérale sur la protection des données (nLPD).</p>\n' + sections([
-    ("Responsable", f'Velora, {av("[PRÉNOM NOM À COMPLÉTER]")}, {av("[ADRESSE À COMPLÉTER]")}, Lausanne, {av("[E-MAIL À COMPLÉTER]")}.'),
+    ("Responsable", f'Velora, {av("[PRÉNOM NOM À COMPLÉTER]")}, {av("[ADRESSE À COMPLÉTER]")}, Lausanne, contact@velora-studio.ch.'),
     ("Données collectées", "Celles du formulaire (nom, agence, e-mail, téléphone, lien, message)&nbsp;; pour une commande, les photos du bien, son adresse et les données de facturation&nbsp;; les journaux techniques de l’hébergeur (adresse IP, date, page consultée). Le site ne mesure pas son audience&nbsp;: aucun outil de statistiques, ni chez nous, ni chez un tiers."),
     ("Utilisation", "Répondre à votre demande, réaliser et livrer la commande, facturer. Rien d’autre, et aucune revente."),
     ("Formulaire et hébergement du site&nbsp;: Netlify", [
@@ -176,7 +176,7 @@ confidentialite = '      <h1>Politique de confidentialité</h1>\n      <p>Cette 
         f'Mini-site&nbsp;: conservé pendant la durée d’hébergement prévue ({av("[DURÉE D’HÉBERGEMENT À COMPLÉTER]")}), puis supprimé.',
         f'Journaux techniques de l’hébergeur&nbsp;: {av("[DURÉE FIXÉE PAR L’HÉBERGEUR À COMPLÉTER]")}. Pièces comptables&nbsp;: 10 ans (obligation légale).',
     ]),
-    ("Vos droits", f'Accès, rectification, effacement et opposition, sur simple e-mail à {av("[E-MAIL À COMPLÉTER]")}. Vous pouvez aussi vous adresser au Préposé fédéral à la protection des données et à la transparence (PFPDT).'),
+    ("Vos droits", f'Accès, rectification, effacement et opposition, sur simple e-mail à contact@velora-studio.ch. Vous pouvez aussi vous adresser au Préposé fédéral à la protection des données et à la transparence (PFPDT).'),
     ("Mise à jour", av("[DATE DE PUBLICATION À COMPLÉTER]")),
 ])
 
@@ -269,7 +269,7 @@ hors_ligne = f'''      <h1>Vous êtes hors ligne.</h1>
         <li>Le formulaire de commande s’affiche, mais il ne peut être envoyé qu’une fois connecté.</li>
       </ul>
       <h2>Nous joindre</h2>
-      <p>{av("[E-MAIL À COMPLÉTER]")} · {av("[TÉLÉPHONE À COMPLÉTER]")}</p>'''
+      <p>contact@velora-studio.ch · {av("[TÉLÉPHONE À COMPLÉTER]")}</p>'''
 
 if __name__ == "__main__":
     page("mentions-legales/index.html", "../", "Mentions légales · Velora",
